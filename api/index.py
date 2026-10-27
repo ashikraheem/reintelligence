@@ -2,6 +2,7 @@
 No persistent local writes or uploads. Invalid upstream files never produce a successful data response.
 """
 import os, sys, json, time, hashlib, tempfile, urllib.request, urllib.error
+from urllib.parse import urlsplit, parse_qs
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -52,7 +53,12 @@ class handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(b)))
         self.end_headers();self.wfile.write(b)
     def do_GET(self):
-        path=self.path.split('?')[0].rstrip('/')
+        parsed=urlsplit(self.path)
+        requested_path=parsed.path.rstrip('/')
+        endpoint=parse_qs(parsed.query).get('endpoint', [''])[0]
+        # Vercel currently deploys only /api/index. Support direct dispatch as
+        # well as friendly /api/* aliases forwarded by vercel.json.
+        path=('/api/'+endpoint) if endpoint in ('status','data','validation','health') else requested_path
         if path not in ['/api/status','/api/data','/api/validation','/api/health']:
             return self.respond({'error':'Not found'},404)
         try: s=load()

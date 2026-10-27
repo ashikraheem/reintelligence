@@ -2,8 +2,26 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "functions": {
-    "api/*.py": {
+    "api/index.py": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/api/status",
+      "destination": "/api/index?endpoint=status"
+    },
+    {
+      "source": "/api/data",
+      "destination": "/api/index?endpoint=data"
+    },
+    {
+      "source": "/api/validation",
+      "destination": "/api/index?endpoint=validation"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/index?endpoint=health"
+    }
+  ]
 }

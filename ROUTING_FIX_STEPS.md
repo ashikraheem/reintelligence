@@ -1,23 +1,16 @@
-# Fix the Vercel 404 — GitHub + Vercel
+# Single-function Vercel routing fix
 
-The prior `vercel.json` explicitly set `outputDirectory: public`, which can cause problems with mixed Python Functions/static output. This patch removes that override and the unnecessary homepage rewrite.
+The deployed Functions panel exposed only `/api/index`. This release intentionally uses **one** Python Vercel function. The frontend calls it directly with `?endpoint=...`, and `vercel.json` also maps the familiar paths to it.
 
-## Update locally
+## Install
 
-1. Extract this ZIP and replace the existing project **contents** (not a new nested folder).
-2. `python3 scripts/check_deploy_layout.py`
-3. `git add -A && git commit -m "Fix Vercel mixed static Python routing" && git push origin main`
-4. `npx vercel --prod --force` (or allow Git integration to deploy the push).
-5. Confirm under Vercel Settings > Build and Deployment: Framework **Other**, Root Directory **./**, and **no Output Directory override**. Remove any previous `public` output-directory override in Project Settings; the included vercel.json has none.
+1. Copy this folder’s files into your existing project root (not a nested subfolder). Remove the obsolete `api/data.py`, `api/status.py`, `api/health.py`, and `api/validation.py` if still present.
+2. Run `python3 scripts/test_single_api.py`.
+3. Run `git add -A && git commit -m "Use single Vercel Python API route" && git push origin main`.
+4. Deploy using `npx vercel --prod --force`.
+5. Test **direct** paths first: `/api/index?endpoint=health`, `/api/index?endpoint=status`, `/api/index?endpoint=data`, `/api/index?endpoint=validation`. These should work as long as Vercel serves `/api/index`. Then test the alias `/api/status`.
+6. If direct `/api/index?endpoint=health` gives 404: inspect Deployment > Functions and whether deployment protection is enabled. If it gives 500: inspect runtime logs. If direct works but alias fails: rewrite routing configuration is the issue; the dashboard still uses direct URLs.
 
-## Test independently
+If Vercel CLI says it generated a deployment protection bypass token, requests may be protected. Test in the browser and with `npx vercel curl 'https://india-real-estate.vercel.app/api/index?endpoint=status'` (quote the URL). **Never share the bypass token.**
 
-```
-curl -i https://india-real-estate.vercel.app/
-curl -i https://india-real-estate.vercel.app/api/health
-curl -i https://india-real-estate.vercel.app/api/status
-```
-
-Expected: homepage `200 text/html`, and API responses `200 application/json` (`records` should be `13259` on `/api/status`). A 500 on API means a runtime error; review Functions Runtime Logs. A 404 means functions were not routed/deployed; check Vercel project Root Directory, Functions view, and Output Directory override. This package has been locally tested but not deployed on your account.
-
-The Vercel domain `reintelligence-five.vercel.app` may be a separate project. The local .vercel/project.json belongs to `india-real-estate`; diagnose the latter domain first.
+The workbook is versioned in Git. Weekly changes require replacing `data/master.xlsx`, committing, and deploying.
