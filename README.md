@@ -4,6 +4,12 @@ This is an Excel-backed dashboard for **GitHub + Vercel Hobby**. It contains the
 
 **Architecture:** local Excel file → validated copy at `data/master.xlsx` → GitHub commit → Vercel automatic deployment → `/api/data` and dashboard. This is **weekly deployment-based synchronization**, not real-time remote file watching. No Google Drive or public Excel link is required.
 
+## Fix for `/api/status` returning HTTP 404
+
+The previous package rewrote `/api/status` to `/api/index.py`, which can fail Vercel function routing. This corrected version uses real file-based Vercel endpoints (`api/status.py`, `api/data.py`, `api/validation.py`, `api/health.py`) with no API rewrites. Deploy **the contents of this updated package**, not just `index.html`. The project root must contain `vercel.json` and `api/`.
+
+If the frontend works but `/api/status` returns 404 after redeployment, inspect Vercel → Deployments → latest deployment → Functions: confirm `/api/status` exists. Check that project root is `./`, no explicit output directory excludes `api`, and the latest commit contains `api/status.py`. If the endpoint returns 500 rather than 404, inspect Function logs for dependency/import errors.
+
 ## One-time deployment setup
 
 1. Download and unzip the project. Keep `vercel.json`, `api/`, `data/`, `public/`, `scripts/`, `.github/` and `requirements.txt` at the repository **root**.
