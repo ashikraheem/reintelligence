@@ -72,4 +72,3 @@ python3 tests/test_local.py
 ```
 
 The app is not independently certified pixel-perfect against every supplied screenshot. Automated real-browser interaction testing and actual Vercel deployment are separate acceptance tests, described in `TESTING_CHECKLIST.md`.
-# reintelligence
