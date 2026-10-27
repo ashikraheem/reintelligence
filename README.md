@@ -4,6 +4,14 @@ This is an Excel-backed dashboard for **GitHub + Vercel Hobby**. It contains the
 
 **Architecture:** local Excel file → validated copy at `data/master.xlsx` → GitHub commit → Vercel automatic deployment → `/api/data` and dashboard. This is **weekly deployment-based synchronization**, not real-time remote file watching. No Google Drive or public Excel link is required.
 
+## Fix for homepage `/` returning Vercel `404 NOT_FOUND`
+
+The frontend is in `public/index.html`. `vercel.json` now explicitly selects `public` as the static output directory and rewrites `/` to `/index.html`. Python functions continue to be defined separately under `api/`. The failure can also result from the Vercel project pointing at the wrong GitHub repo, branch, or root directory.
+
+**Vercel project settings:** Framework Preset `Other`; Root Directory `./` (repository root); Build Command **not overridden**; Output Directory **not overridden in the dashboard** (the committed `vercel.json` specifies `public`). If you previously enabled an override, disable it. Push the corrected repository contents and confirm the deployed commit under Deployments.
+
+**After redeployment:** test `/` (HTML), `/index.html` (HTML), `/api/health` (JSON), and `/api/status` (JSON). A failure at `/` alone indicates frontend routing/output; failures at both `/` and `/index.html` indicate the static output directory/root is not included in the deployment; an API-only 404 indicates Python routing/build.
+
 ## Fix for `/api/status` returning HTTP 404
 
 The previous package rewrote `/api/status` to `/api/index.py`, which can fail Vercel function routing. This corrected version uses real file-based Vercel endpoints (`api/status.py`, `api/data.py`, `api/validation.py`, `api/health.py`) with no API rewrites. Deploy **the contents of this updated package**, not just `index.html`. The project root must contain `vercel.json` and `api/`.
