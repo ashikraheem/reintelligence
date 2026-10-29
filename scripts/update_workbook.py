@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Safely stage a weekly Excel update; optionally commit and push it.
+"""Safely stage a hand-prepared master workbook; optionally commit and push it.
+
+Normally the master is built from the research database instead:  python3 scripts/build_master.py
+Use this script only for a master.xlsx you prepared yourself. It records the file in
+data/master_manifest.json as a manual copy, so scripts/test_build_master.py will report that the
+master is no longer the build of a research-database workbook.
 
 Usage:
   python scripts/update_workbook.py '/path/to/updated.xlsx'
@@ -18,8 +23,8 @@ import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'api'))
-from parser_base import rows_from_xlsx
+sys.path.insert(0,str(ROOT))
+from lib.parser_base import rows_from_xlsx
 TARGET=ROOT/'data'/'master.xlsx'
 
 def fingerprint(path):
@@ -72,18 +77,25 @@ def main():
         os.replace(stage,TARGET)
     finally:
         if stage.exists():stage.unlink()
-    print(f'Updated {TARGET.relative_to(ROOT)} successfully.')
+    manifest=ROOT/'data'/'master_manifest.json'
+    import json
+    counts={s:v['rows'] for s,v in new_report['sector_summary'].items()}
+    manifest.write_text(json.dumps({'schema':1,'builder':'scripts/update_workbook.py (manual copy)','source':{'file':source.name,'sha256':new_sha,'manual':True},
+        'output':{'file':'data/master.xlsx','sha256':new_sha,'bytes':TARGET.stat().st_size},
+        'records':{'Residential_DB':counts.get('Residential',0),'Office_DB':counts.get('Office',0),'Macro_DB':counts.get('Macro',0),'total':new_count}},indent=1)+'\n')
+    print(f'Updated {TARGET.relative_to(ROOT)} successfully (manifest marked as a manual copy).')
     print('Workbook version (SHA-256): '+new_sha)
     if a.publish:
-        if git('status','--porcelain','--','data/master.xlsx')=='':
+        paths=['data/master.xlsx','data/master_manifest.json']
+        if git('status','--porcelain','--',*paths)=='':
             print('No Git change detected.');return 0
-        git('add','--','data/master.xlsx')
+        git('add','--',*paths)
         date=datetime.date.today().isoformat()
-        git('commit','-m',f'Data refresh {date}: {new_count} observations')
+        git('commit','-m',f'Data refresh {date}: {new_count} observations','--',*paths)
         git('push')
         print('Pushed. Vercel will deploy the updated main branch if the repo is connected.')
     else:
-        print('Next: commit and push data/master.xlsx using GitHub Desktop, or rerun with --publish.')
+        print('Next: commit and push data/master.xlsx and data/master_manifest.json, or rerun with --publish.')
     return 0
 
 if __name__=='__main__':

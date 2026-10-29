@@ -14,6 +14,20 @@ REMOTE = os.environ.get('EXCEL_DOWNLOAD_URL', '').strip()
 CACHE_SECONDS = max(15, min(int(os.environ.get('EXCEL_POLL_SECONDS','60')), 3600))
 MAX_BYTES = 20_000_000
 STATE = {'until':0, 'rows':None, 'validation':None, 'version':None, 'updated':None, 'error':None}
+MANIFEST = BASE / 'data' / 'master_manifest.json'
+
+def source_workbook(version):
+    """Which research-database workbook the bundled master.xlsx was built from (data/master_manifest.json)."""
+    if REMOTE:
+        return None
+    try:
+        m=json.loads(MANIFEST.read_text())
+    except Exception:
+        return None
+    src=m.get('source') or {}
+    return {'file':src.get('file'),'database_version':src.get('database_version'),'database_built_at':src.get('database_built_at'),
+            'source_sha256':src.get('sha256'),'builder':m.get('builder'),
+            'matches_bundled_workbook':(m.get('output') or {}).get('sha256')==version}
 
 def load(force=False):
     now=time.time()
@@ -65,7 +79,7 @@ class handler(BaseHTTPRequestHandler):
         except Exception as e:return self.respond({'error':'Excel source unavailable or invalid','detail':str(e),'ok':False},503)
         stale=s['error'] is not None
         if path=='/api/health':return self.respond({'ok':not stale,'stale':stale,'version':s['version']},200 if not stale else 503)
-        if path=='/api/status':return self.respond({'version':s['version'],'last_loaded_at':s['updated'],'source':'Remote HTTPS Excel' if REMOTE else 'Bundled Excel snapshot','records':len(s['rows']),'validation':s['validation']['status'],'stale':stale,'error':s['error'],'refresh_interval_seconds':CACHE_SECONDS})
+        if path=='/api/status':return self.respond({'version':s['version'],'last_loaded_at':s['updated'],'source':'Remote HTTPS Excel' if REMOTE else 'Bundled Excel snapshot','records':len(s['rows']),'validation':s['validation']['status'],'stale':stale,'error':s['error'],'refresh_interval_seconds':CACHE_SECONDS,'source_workbook':source_workbook(s['version'])})
         if path=='/api/validation':return self.respond({**s['validation'],'stale':stale,'source_error':s['error']})
         return self.respond({'records':s['rows'],'version':s['version'],'updated':s['updated'],'validation':s['validation']['status'],'stale':stale,'source_error':s['error']})
     def do_POST(self):

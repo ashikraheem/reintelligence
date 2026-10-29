@@ -14,5 +14,7 @@ jobs:
           python-version: '3.11'
       - name: Validate workbook structure and record counts
         run: python scripts/check_workbook.py
+      - name: Check master.xlsx is the recorded build of the research database
+        run: python scripts/test_build_master.py
       - name: Compile Python code
-        run: python -m compileall -q api scripts
+        run: python -m compileall -q api scripts lib

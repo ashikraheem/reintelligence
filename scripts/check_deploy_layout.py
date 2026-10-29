@@ -14,6 +14,8 @@ assert all(f"/api/index?endpoint={name}" in s for name in ('status','data','vali
 sys.path.insert(0,str(ROOT))
 from api.index import load
 state=load()
-assert len(state['rows'])==13259
+manifest=ROOT/'data/master_manifest.json'
+expected=json.loads(manifest.read_text())['records']['total'] if manifest.is_file() else state['validation']['record_count']
+assert expected>0 and len(state['rows'])==expected, (len(state['rows']),expected)
 assert state['validation']['status']=='PASS'
-print('PASS: one API handler, dashboard routes, 13,259 Excel records, structural validation')
+print(f'PASS: one API handler, dashboard routes, {expected:,} Excel records, structural validation')
