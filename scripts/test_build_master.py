@@ -5,6 +5,8 @@
   2. The file passes the same checks a fresh build must pass (scripts/build_master.py).
   3. If the source workbook named in the manifest can be found (the REPORTS folder, or --source),
      a fresh build from it gives exactly this file's content (build_master.py --check).
+  2b. Frequencies: no quarter is a half-year less the other quarter, quarters add up to their half-year,
+     and price-band rows that add printed figures up (half-year = two quarters, Top 7 = seven cities) do.
   4. --deep: the build also refuses broken inputs (no DB_Meta sheet, a formula without a cached
      value, text in a number cell, a duplicated key, a source that silently loses rows), using
      temporary copies of the source. Nothing in the project is modified.
@@ -14,6 +16,7 @@ CI runs it without the REPORTS folder: steps 1-2 run and step 3 is reported as s
 """
 import argparse
 import json
+from collections import Counter
 import re
 import shutil
 import subprocess
@@ -67,6 +70,8 @@ def manifest_checks():
         ok(f'dashboard loader accepts the workbook ({len(rows):,} records)')
     else:
         fail(f'dashboard loader rejects the workbook: {validation.get("counts")}')
+    frequency_checks(rows)
+    publisher_checks(rows)
     probs, counts = bm.check_master_file(MASTER)
     if probs.errors:
         fail(f'{len(probs.errors)} build-check problem(s), e.g. {probs.errors[:3]}')
@@ -78,6 +83,101 @@ def manifest_checks():
     else:
         fail(f'record counts {counts} differ from the manifest {want}')
     return m
+
+
+FLOW_METRICS = {'Launches', 'Sales', 'Completions', 'Gross leasing', 'Net absorption'}
+CITY7 = ['NCR', 'Mumbai/MMR', 'Bengaluru', 'Pune', 'Hyderabad', 'Chennai', 'Kolkata']
+
+
+def _quarters(h):
+    n, y = int(h[1]), h[3:]
+    return [f'Q{2 * n - 1} {y}', f'Q{2 * n} {y}']
+
+
+def frequency_checks(rows):
+    """Every figure stays at the frequency it was published at: no quarter is a half-year less the other
+    quarter, quarters add up to their half-year, and summed price-band rows equal the printed rows they add."""
+    merged = {r['A']: r for r in rows if str(r.get('A', '')).startswith('M|')}
+    sub = [k for k, r in merged.items() if r.get('D') == 'Quarterly' and r.get('P') == 'Derived to add up']
+    if sub:
+        fail(f'{len(sub)} quarterly figure(s) derived by subtraction, e.g. {sub[:3]}')
+    else:
+        ok('no quarterly figure is derived by subtracting from a half-year')
+    worst, n = (0.0, ''), 0
+    for k, r in merged.items():
+        if r.get('D') != 'Half-yearly' or r.get('G') not in FLOW_METRICS or str(r.get('B', '')).startswith('India'):
+            continue
+        qs = [merged.get(f'M|{r["B"]}|{r["G"]}|Quarterly|{q}') for q in _quarters(r['E'])]
+        if not all(qs) or not r['L']:
+            continue
+        n += 1
+        gap = abs(qs[0]['L'] + qs[1]['L'] - r['L']) / abs(r['L']) * 100
+        worst = max(worst, (gap, k))
+    if worst[0] <= 1.5:
+        ok(f'quarters add up to their half-year ({n} city half-years; largest publisher residual {worst[0]:.2f}%)')
+    else:
+        fail(f'quarters do not add up to the half-year: {worst[1]} off by {worst[0]:.2f}%')
+    band = {}
+    sets = set()
+    for r in rows:
+        if r.get('H') == 'Budget / ticket-size' and str(r.get('A', '')).endswith('|COUNT'):
+            band[(r['G'], r['O'], r['B'], r['E'], r.get('I'))] = r
+            sets.add((r['G'], r['O'], r['B'], r['E']))
+
+    def units(g, o, b, e, i):
+        x = band.get((g, o, b, e, i))
+        return x['L'] if x else (0.0 if (g, o, b, e) in sets else None)
+    bad, nq, nc = [], 0, 0
+    for (g, o, b, e, i), r in band.items():
+        p = r.get('P') or ''
+        if p.startswith('Sum of the two published quarters'):
+            nq += 1
+            parts = [units(g, o, b, q, i) for q in _quarters(e)]
+            tol = 1.01
+        elif p.startswith('Sum of the published city band counts'):
+            nc += 1
+            parts = [units(g, o, c, e, i) for c in CITY7]
+            tol = 7.01
+        else:
+            continue
+        if any(x is None for x in parts) or abs(sum(parts) - r['L']) > tol:
+            bad.append(r['A'])
+    if bad:
+        fail(f'{len(bad)} summed price-band row(s) do not equal the printed rows they add, e.g. {bad[:3]}')
+    else:
+        ok(f'summed price-band rows equal the printed rows they add ({nq} half-years from quarters, {nc} Top-7 from cities)')
+
+
+def publisher_checks(rows):
+    """Column O of a merged row names the publisher(s) whose printed figures feed it (v2.5): rows with printed inputs
+    by those inputs (Q = Knight Frank, R = ANAROCK); sums and other derived rows by the rows they are built from."""
+    merged = {r['A']: r for r in rows if str(r.get('A', '')).startswith('M|')}
+    labels = set(bm.PUB_LABEL.values())
+    odd = [k for k, r in merged.items() if r.get('O') not in labels]
+    wrong = []
+    for k, r in merged.items():
+        if r.get('P') in bm.DERIVED_METHODS:
+            continue
+        want = {x for x, v in (('Knight Frank', r.get('Q')), ('ANAROCK', r.get('R'))) if v is not None}
+        if bm.PUB_LABEL.get(frozenset(want)) != r.get('O'):
+            wrong.append(k)
+    sums, n = [], 0
+    for k, r in merged.items():
+        if r.get('P') == 'Sum of merged cities' and r.get('B') == 'India (Top 7)':
+            n += 1
+            u = set()
+            for c in CITY7:
+                x = merged.get(f'M|{c}|{r["G"]}|{r["D"]}|{r["E"]}')
+                if x:
+                    u |= set(x['O'].split(' + '))
+            if bm.PUB_LABEL.get(frozenset(u)) != r.get('O'):
+                sums.append(k)
+    if odd or wrong or sums:
+        fail(f'merged publisher labels: {len(odd)} unknown, {len(wrong)} not the printed inputs, {len(sums)} India sums not the '
+             f'union of their cities, e.g. {(odd + wrong + sums)[:3]}')
+    else:
+        c = Counter(r.get('O') for r in merged.values())
+        ok(f'merged rows are labelled by the publishers that feed them ({dict(c)}; {n} India (Top 7) sums = union of their cities)')
 
 
 def find_source(m, args):

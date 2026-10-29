@@ -1,12 +1,12 @@
 Sector,Geography,Metric,Frequency,Record count,Distinct periods,Earliest period,Latest period,Gaps between first/latest,Availability note
 Office,India (Top 7),Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,India (Top 7),Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,India (Top 7),Gross leasing,Quarterly,13,13,Q1 2020,Q2 2025,9,Missing intervening calendar periods
+Office,India (Top 7),Gross leasing,Quarterly,21,21,Q1 2020,Q4 2025,3,Missing intervening calendar periods
 Office,India (Top 7),Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,India (Top 7),Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,India (Top 7),Completions,Quarterly,6,6,Q1 2020,Q2 2025,16,Missing intervening calendar periods
+Office,India (Top 7),Completions,Quarterly,11,11,Q1 2020,Q2 2025,11,Missing intervening calendar periods
 Office,India (Top 7),Net absorption,Annual,7,7,2019,2025,0,Continuous period coverage within reported window
-Office,India (Top 7),Net absorption,Half-yearly,2,2,H1 2025,H1 2026,1,Missing intervening calendar periods
+Office,India (Top 7),Net absorption,Half-yearly,3,3,H1 2024,H1 2026,2,Missing intervening calendar periods
 Office,India (Top 7),Net absorption,Quarterly,0,0,,,0,No underlying observations
 Office,India (Top 7),Vacancy,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,India (Top 7),Vacancy,Half-yearly,21,21,H1 2016,H1 2026,0,Continuous period coverage within reported window
@@ -16,13 +16,13 @@ Office,India (Top 7),Average rent,Half-yearly,17,17,H1 2018,H1 2026,0,Continuous
 Office,India (Top 7),Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,India (Top 7),Office stock,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,India (Top 7),Office stock,Half-yearly,19,19,H2 2016,H1 2026,1,Missing intervening calendar periods
-Office,India (Top 7),Office stock,Quarterly,0,0,,,0,No underlying observations
+Office,India (Top 7),Office stock,Quarterly,11,11,Q2 2020,Q4 2025,12,Missing intervening calendar periods
 Office,India (Top 8),Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,India (Top 8),Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,India (Top 8),Gross leasing,Quarterly,12,12,Q3 2020,Q2 2025,8,Missing intervening calendar periods
+Office,India (Top 8),Gross leasing,Quarterly,20,20,Q3 2020,Q4 2025,2,Missing intervening calendar periods
 Office,India (Top 8),Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,India (Top 8),Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,India (Top 8),Completions,Quarterly,5,5,Q4 2020,Q2 2025,14,Missing intervening calendar periods
+Office,India (Top 8),Completions,Quarterly,10,10,Q4 2020,Q2 2025,9,Missing intervening calendar periods
 Office,India (Top 8),Net absorption,Annual,0,0,,,0,No underlying observations
 Office,India (Top 8),Net absorption,Half-yearly,0,0,,,0,No underlying observations
 Office,India (Top 8),Net absorption,Quarterly,0,0,,,0,No underlying observations
@@ -34,15 +34,15 @@ Office,India (Top 8),Average rent,Half-yearly,17,17,H1 2018,H1 2026,0,Continuous
 Office,India (Top 8),Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,India (Top 8),Office stock,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,India (Top 8),Office stock,Half-yearly,19,19,H2 2016,H1 2026,1,Missing intervening calendar periods
-Office,India (Top 8),Office stock,Quarterly,0,0,,,0,No underlying observations
+Office,India (Top 8),Office stock,Quarterly,10,10,Q4 2020,Q4 2025,11,Missing intervening calendar periods
 Office,NCR,Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,NCR,Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,NCR,Gross leasing,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,NCR,Gross leasing,Quarterly,22,22,Q1 2020,Q4 2025,2,Missing intervening calendar periods
 Office,NCR,Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,NCR,Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,NCR,Completions,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,NCR,Completions,Quarterly,22,22,Q1 2020,Q4 2025,2,Missing intervening calendar periods
 Office,NCR,Net absorption,Annual,7,7,2019,2025,0,Continuous period coverage within reported window
-Office,NCR,Net absorption,Half-yearly,1,1,H1 2026,H1 2026,0,Continuous period coverage within reported window
+Office,NCR,Net absorption,Half-yearly,2,2,H1 2025,H1 2026,1,Missing intervening calendar periods
 Office,NCR,Net absorption,Quarterly,0,0,,,0,No underlying observations
 Office,NCR,Vacancy,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,NCR,Vacancy,Half-yearly,21,21,H1 2016,H1 2026,0,Continuous period coverage within reported window
@@ -52,15 +52,15 @@ Office,NCR,Average rent,Half-yearly,20,20,H2 2016,H1 2026,0,Continuous period co
 Office,NCR,Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,NCR,Office stock,Annual,9,9,2017,2025,0,Continuous period coverage within reported window
 Office,NCR,Office stock,Half-yearly,18,18,H2 2017,H1 2026,0,Continuous period coverage within reported window
-Office,NCR,Office stock,Quarterly,9,9,Q2 2020,Q2 2025,12,Missing intervening calendar periods
+Office,NCR,Office stock,Quarterly,11,11,Q2 2020,Q4 2025,12,Missing intervening calendar periods
 Office,Mumbai/MMR,Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Mumbai/MMR,Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Mumbai/MMR,Gross leasing,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,Mumbai/MMR,Gross leasing,Quarterly,22,22,Q1 2020,Q4 2025,2,Missing intervening calendar periods
 Office,Mumbai/MMR,Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Mumbai/MMR,Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Mumbai/MMR,Completions,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,Mumbai/MMR,Completions,Quarterly,22,22,Q1 2020,Q4 2025,2,Missing intervening calendar periods
 Office,Mumbai/MMR,Net absorption,Annual,7,7,2019,2025,0,Continuous period coverage within reported window
-Office,Mumbai/MMR,Net absorption,Half-yearly,1,1,H1 2026,H1 2026,0,Continuous period coverage within reported window
+Office,Mumbai/MMR,Net absorption,Half-yearly,3,3,H1 2024,H1 2026,2,Missing intervening calendar periods
 Office,Mumbai/MMR,Net absorption,Quarterly,0,0,,,0,No underlying observations
 Office,Mumbai/MMR,Vacancy,Annual,11,11,2015,2025,0,Continuous period coverage within reported window
 Office,Mumbai/MMR,Vacancy,Half-yearly,23,23,H1 2015,H1 2026,0,Continuous period coverage within reported window
@@ -70,15 +70,15 @@ Office,Mumbai/MMR,Average rent,Half-yearly,20,20,H2 2016,H1 2026,0,Continuous pe
 Office,Mumbai/MMR,Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,Mumbai/MMR,Office stock,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Mumbai/MMR,Office stock,Half-yearly,19,19,H2 2016,H1 2026,1,Missing intervening calendar periods
-Office,Mumbai/MMR,Office stock,Quarterly,9,9,Q2 2020,Q2 2025,12,Missing intervening calendar periods
+Office,Mumbai/MMR,Office stock,Quarterly,11,11,Q2 2020,Q4 2025,12,Missing intervening calendar periods
 Office,Bengaluru,Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Bengaluru,Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Bengaluru,Gross leasing,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,Bengaluru,Gross leasing,Quarterly,22,22,Q1 2020,Q4 2025,2,Missing intervening calendar periods
 Office,Bengaluru,Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Bengaluru,Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Bengaluru,Completions,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,Bengaluru,Completions,Quarterly,21,21,Q1 2020,Q4 2025,3,Missing intervening calendar periods
 Office,Bengaluru,Net absorption,Annual,7,7,2019,2025,0,Continuous period coverage within reported window
-Office,Bengaluru,Net absorption,Half-yearly,1,1,H1 2026,H1 2026,0,Continuous period coverage within reported window
+Office,Bengaluru,Net absorption,Half-yearly,3,3,H1 2024,H1 2026,2,Missing intervening calendar periods
 Office,Bengaluru,Net absorption,Quarterly,0,0,,,0,No underlying observations
 Office,Bengaluru,Vacancy,Annual,11,11,2015,2025,0,Continuous period coverage within reported window
 Office,Bengaluru,Vacancy,Half-yearly,23,23,H1 2015,H1 2026,0,Continuous period coverage within reported window
@@ -88,15 +88,15 @@ Office,Bengaluru,Average rent,Half-yearly,20,20,H2 2016,H1 2026,0,Continuous per
 Office,Bengaluru,Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,Bengaluru,Office stock,Annual,9,9,2017,2025,0,Continuous period coverage within reported window
 Office,Bengaluru,Office stock,Half-yearly,18,18,H2 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Bengaluru,Office stock,Quarterly,9,9,Q2 2020,Q2 2025,12,Missing intervening calendar periods
+Office,Bengaluru,Office stock,Quarterly,11,11,Q2 2020,Q4 2025,12,Missing intervening calendar periods
 Office,Pune,Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Pune,Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Pune,Gross leasing,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,Pune,Gross leasing,Quarterly,22,22,Q1 2020,Q4 2025,2,Missing intervening calendar periods
 Office,Pune,Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Pune,Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Pune,Completions,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,Pune,Completions,Quarterly,20,20,Q1 2020,Q4 2025,4,Missing intervening calendar periods
 Office,Pune,Net absorption,Annual,7,7,2019,2025,0,Continuous period coverage within reported window
-Office,Pune,Net absorption,Half-yearly,1,1,H1 2026,H1 2026,0,Continuous period coverage within reported window
+Office,Pune,Net absorption,Half-yearly,2,2,H1 2025,H1 2026,1,Missing intervening calendar periods
 Office,Pune,Net absorption,Quarterly,0,0,,,0,No underlying observations
 Office,Pune,Vacancy,Annual,11,11,2015,2025,0,Continuous period coverage within reported window
 Office,Pune,Vacancy,Half-yearly,23,23,H1 2015,H1 2026,0,Continuous period coverage within reported window
@@ -106,15 +106,15 @@ Office,Pune,Average rent,Half-yearly,20,20,H2 2016,H1 2026,0,Continuous period c
 Office,Pune,Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,Pune,Office stock,Annual,9,9,2017,2025,0,Continuous period coverage within reported window
 Office,Pune,Office stock,Half-yearly,18,18,H2 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Pune,Office stock,Quarterly,9,9,Q2 2020,Q2 2025,12,Missing intervening calendar periods
+Office,Pune,Office stock,Quarterly,11,11,Q2 2020,Q4 2025,12,Missing intervening calendar periods
 Office,Hyderabad,Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Hyderabad,Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Hyderabad,Gross leasing,Quarterly,13,13,Q1 2020,Q2 2025,9,Missing intervening calendar periods
+Office,Hyderabad,Gross leasing,Quarterly,21,21,Q1 2020,Q4 2025,3,Missing intervening calendar periods
 Office,Hyderabad,Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Hyderabad,Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Hyderabad,Completions,Quarterly,13,13,Q1 2020,Q2 2025,9,Missing intervening calendar periods
+Office,Hyderabad,Completions,Quarterly,22,22,Q1 2020,Q4 2025,2,Missing intervening calendar periods
 Office,Hyderabad,Net absorption,Annual,7,7,2019,2025,0,Continuous period coverage within reported window
-Office,Hyderabad,Net absorption,Half-yearly,1,1,H1 2026,H1 2026,0,Continuous period coverage within reported window
+Office,Hyderabad,Net absorption,Half-yearly,3,3,H1 2024,H1 2026,2,Missing intervening calendar periods
 Office,Hyderabad,Net absorption,Quarterly,0,0,,,0,No underlying observations
 Office,Hyderabad,Vacancy,Annual,11,11,2015,2025,0,Continuous period coverage within reported window
 Office,Hyderabad,Vacancy,Half-yearly,23,23,H1 2015,H1 2026,0,Continuous period coverage within reported window
@@ -124,15 +124,15 @@ Office,Hyderabad,Average rent,Half-yearly,20,20,H2 2016,H1 2026,0,Continuous per
 Office,Hyderabad,Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,Hyderabad,Office stock,Annual,9,9,2017,2025,0,Continuous period coverage within reported window
 Office,Hyderabad,Office stock,Half-yearly,18,18,H2 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Hyderabad,Office stock,Quarterly,9,9,Q2 2020,Q2 2025,12,Missing intervening calendar periods
+Office,Hyderabad,Office stock,Quarterly,11,11,Q2 2020,Q4 2025,12,Missing intervening calendar periods
 Office,Chennai,Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Chennai,Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Chennai,Gross leasing,Quarterly,14,14,Q1 2020,Q2 2025,8,Missing intervening calendar periods
+Office,Chennai,Gross leasing,Quarterly,22,22,Q1 2020,Q4 2025,2,Missing intervening calendar periods
 Office,Chennai,Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Chennai,Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Chennai,Completions,Quarterly,11,11,Q1 2020,Q2 2025,11,Missing intervening calendar periods
+Office,Chennai,Completions,Quarterly,20,20,Q1 2020,Q4 2025,4,Missing intervening calendar periods
 Office,Chennai,Net absorption,Annual,7,7,2019,2025,0,Continuous period coverage within reported window
-Office,Chennai,Net absorption,Half-yearly,1,1,H1 2026,H1 2026,0,Continuous period coverage within reported window
+Office,Chennai,Net absorption,Half-yearly,3,3,H1 2024,H1 2026,2,Missing intervening calendar periods
 Office,Chennai,Net absorption,Quarterly,0,0,,,0,No underlying observations
 Office,Chennai,Vacancy,Annual,11,11,2015,2025,0,Continuous period coverage within reported window
 Office,Chennai,Vacancy,Half-yearly,23,23,H1 2015,H1 2026,0,Continuous period coverage within reported window
@@ -142,13 +142,13 @@ Office,Chennai,Average rent,Half-yearly,20,20,H2 2016,H1 2026,0,Continuous perio
 Office,Chennai,Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,Chennai,Office stock,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Chennai,Office stock,Half-yearly,19,19,H2 2016,H1 2026,1,Missing intervening calendar periods
-Office,Chennai,Office stock,Quarterly,6,6,Q4 2021,Q2 2025,9,Missing intervening calendar periods
+Office,Chennai,Office stock,Quarterly,11,11,Q2 2020,Q4 2025,12,Missing intervening calendar periods
 Office,Kolkata,Gross leasing,Annual,8,8,2018,2025,0,Continuous period coverage within reported window
 Office,Kolkata,Gross leasing,Half-yearly,17,17,H1 2018,H1 2026,0,Continuous period coverage within reported window
-Office,Kolkata,Gross leasing,Quarterly,13,13,Q1 2020,Q2 2025,9,Missing intervening calendar periods
+Office,Kolkata,Gross leasing,Quarterly,21,21,Q1 2020,Q4 2025,3,Missing intervening calendar periods
 Office,Kolkata,Completions,Annual,8,8,2018,2025,0,Continuous period coverage within reported window
 Office,Kolkata,Completions,Half-yearly,17,17,H1 2018,H1 2026,0,Continuous period coverage within reported window
-Office,Kolkata,Completions,Quarterly,2,2,Q1 2020,Q2 2020,0,Continuous period coverage within reported window
+Office,Kolkata,Completions,Quarterly,9,9,Q1 2020,Q2 2024,9,Missing intervening calendar periods
 Office,Kolkata,Net absorption,Annual,7,7,2019,2025,0,Continuous period coverage within reported window
 Office,Kolkata,Net absorption,Half-yearly,3,3,H1 2025,H1 2026,0,Continuous period coverage within reported window
 Office,Kolkata,Net absorption,Quarterly,0,0,,,0,No underlying observations
@@ -160,13 +160,13 @@ Office,Kolkata,Average rent,Half-yearly,17,17,H1 2018,H1 2026,0,Continuous perio
 Office,Kolkata,Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,Kolkata,Office stock,Annual,8,8,2018,2025,0,Continuous period coverage within reported window
 Office,Kolkata,Office stock,Half-yearly,17,17,H1 2018,H1 2026,0,Continuous period coverage within reported window
-Office,Kolkata,Office stock,Quarterly,1,1,Q2 2020,Q2 2020,0,Continuous period coverage within reported window
+Office,Kolkata,Office stock,Quarterly,11,11,Q2 2020,Q4 2025,12,Missing intervening calendar periods
 Office,Ahmedabad,Gross leasing,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Ahmedabad,Gross leasing,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Ahmedabad,Gross leasing,Quarterly,12,12,Q3 2020,Q2 2025,8,Missing intervening calendar periods
+Office,Ahmedabad,Gross leasing,Quarterly,20,20,Q3 2020,Q4 2025,2,Missing intervening calendar periods
 Office,Ahmedabad,Completions,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Ahmedabad,Completions,Half-yearly,19,19,H1 2017,H1 2026,0,Continuous period coverage within reported window
-Office,Ahmedabad,Completions,Quarterly,9,9,Q3 2020,Q2 2025,11,Missing intervening calendar periods
+Office,Ahmedabad,Completions,Quarterly,20,20,Q3 2020,Q4 2025,2,Missing intervening calendar periods
 Office,Ahmedabad,Net absorption,Annual,0,0,,,0,No underlying observations
 Office,Ahmedabad,Net absorption,Half-yearly,0,0,,,0,No underlying observations
 Office,Ahmedabad,Net absorption,Quarterly,0,0,,,0,No underlying observations
@@ -178,25 +178,25 @@ Office,Ahmedabad,Average rent,Half-yearly,20,20,H2 2016,H1 2026,0,Continuous per
 Office,Ahmedabad,Average rent,Quarterly,0,0,,,0,No underlying observations
 Office,Ahmedabad,Office stock,Annual,10,10,2016,2025,0,Continuous period coverage within reported window
 Office,Ahmedabad,Office stock,Half-yearly,19,19,H2 2016,H1 2026,1,Missing intervening calendar periods
-Office,Ahmedabad,Office stock,Quarterly,6,6,Q4 2020,Q2 2025,13,Missing intervening calendar periods
+Office,Ahmedabad,Office stock,Quarterly,10,10,Q4 2020,Q4 2025,11,Missing intervening calendar periods
 Residential,India (Top 7),Launches by budget band,Annual,55,11,2015,2025,0,Continuous period coverage within reported window
-Residential,India (Top 7),Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,India (Top 7),Launches by budget band,Quarterly,114,19,Q1 2022,Q3 2026,0,Continuous period coverage within reported window
+Residential,India (Top 7),Launches by budget band,Half-yearly,79,14,H2 2018,H1 2026,2,Missing intervening calendar periods
+Residential,India (Top 7),Launches by budget band,Quarterly,179,32,Q1 2018,Q3 2026,3,Missing intervening calendar periods
 Residential,India (Top 7),Sales by budget band,Annual,0,0,,,0,No underlying observations
-Residential,India (Top 7),Sales by budget band,Half-yearly,0,0,,,0,No underlying observations
+Residential,India (Top 7),Sales by budget band,Half-yearly,73,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,India (Top 7),Sales by budget band,Quarterly,0,0,,,0,No underlying observations
-Residential,India (Top 7),Unsold inventory by budget band,Annual,7,2,2021,2022,0,Continuous period coverage within reported window
-Residential,India (Top 7),Unsold inventory by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,India (Top 7),Unsold inventory by budget band,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
+Residential,India (Top 7),Unsold inventory by budget band,Annual,17,4,2019,2022,0,Continuous period coverage within reported window
+Residential,India (Top 7),Unsold inventory by budget band,Half-yearly,38,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
+Residential,India (Top 7),Unsold inventory by budget band,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
 Residential,India (Top 7),Launches budget share,Annual,63,13,2013,2025,0,Continuous period coverage within reported window
-Residential,India (Top 7),Launches budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,India (Top 7),Launches budget share,Quarterly,152,27,Q1 2020,Q3 2026,0,Continuous period coverage within reported window
+Residential,India (Top 7),Launches budget share,Half-yearly,79,14,H2 2018,H1 2026,2,Missing intervening calendar periods
+Residential,India (Top 7),Launches budget share,Quarterly,212,39,Q1 2017,Q3 2026,0,Continuous period coverage within reported window
 Residential,India (Top 7),Sales budget share,Annual,0,0,,,0,No underlying observations
-Residential,India (Top 7),Sales budget share,Half-yearly,0,0,,,0,No underlying observations
+Residential,India (Top 7),Sales budget share,Half-yearly,73,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,India (Top 7),Sales budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,India (Top 7),Unsold inventory budget share,Annual,7,2,2021,2022,0,Continuous period coverage within reported window
-Residential,India (Top 7),Unsold inventory budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,India (Top 7),Unsold inventory budget share,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
+Residential,India (Top 7),Unsold inventory budget share,Annual,17,4,2019,2022,0,Continuous period coverage within reported window
+Residential,India (Top 7),Unsold inventory budget share,Half-yearly,38,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
+Residential,India (Top 7),Unsold inventory budget share,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
 Residential,India (Top 8),Launches by budget band,Annual,0,0,,,0,No underlying observations
 Residential,India (Top 8),Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
 Residential,India (Top 8),Launches by budget band,Quarterly,0,0,,,0,No underlying observations
@@ -215,132 +215,132 @@ Residential,India (Top 8),Sales budget share,Quarterly,0,0,,,0,No underlying obs
 Residential,India (Top 8),Unsold inventory budget share,Annual,0,0,,,0,No underlying observations
 Residential,India (Top 8),Unsold inventory budget share,Half-yearly,35,5,H2 2023,H1 2026,1,Missing intervening calendar periods
 Residential,India (Top 8),Unsold inventory budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,NCR,Launches by budget band,Annual,41,9,2017,2025,0,Continuous period coverage within reported window
-Residential,NCR,Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,NCR,Launches by budget band,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,NCR,Launches by budget band,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,NCR,Launches by budget band,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,NCR,Launches by budget band,Quarterly,98,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,NCR,Sales by budget band,Annual,0,0,,,0,No underlying observations
 Residential,NCR,Sales by budget band,Half-yearly,84,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,NCR,Sales by budget band,Quarterly,0,0,,,0,No underlying observations
-Residential,NCR,Unsold inventory by budget band,Annual,15,3,2020,2022,0,Continuous period coverage within reported window
+Residential,NCR,Unsold inventory by budget band,Annual,20,4,2019,2022,0,Continuous period coverage within reported window
 Residential,NCR,Unsold inventory by budget band,Half-yearly,37,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,NCR,Unsold inventory by budget band,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,NCR,Launches budget share,Annual,41,9,2017,2025,0,Continuous period coverage within reported window
-Residential,NCR,Launches budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,NCR,Launches budget share,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,NCR,Unsold inventory by budget band,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,NCR,Launches budget share,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,NCR,Launches budget share,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,NCR,Launches budget share,Quarterly,98,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,NCR,Sales budget share,Annual,0,0,,,0,No underlying observations
 Residential,NCR,Sales budget share,Half-yearly,84,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,NCR,Sales budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,NCR,Unsold inventory budget share,Annual,20,4,2020,2024,1,Missing intervening calendar periods
+Residential,NCR,Unsold inventory budget share,Annual,25,5,2019,2024,1,Missing intervening calendar periods
 Residential,NCR,Unsold inventory budget share,Half-yearly,37,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,NCR,Unsold inventory budget share,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Mumbai/MMR,Launches by budget band,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Mumbai/MMR,Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,Mumbai/MMR,Launches by budget band,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,NCR,Unsold inventory budget share,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Mumbai/MMR,Launches by budget band,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Mumbai/MMR,Launches by budget band,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Mumbai/MMR,Launches by budget band,Quarterly,98,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Mumbai/MMR,Sales by budget band,Annual,0,0,,,0,No underlying observations
 Residential,Mumbai/MMR,Sales by budget band,Half-yearly,91,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Mumbai/MMR,Sales by budget band,Quarterly,0,0,,,0,No underlying observations
-Residential,Mumbai/MMR,Unsold inventory by budget band,Annual,15,3,2020,2022,0,Continuous period coverage within reported window
+Residential,Mumbai/MMR,Unsold inventory by budget band,Annual,20,4,2019,2022,0,Continuous period coverage within reported window
 Residential,Mumbai/MMR,Unsold inventory by budget band,Half-yearly,37,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Mumbai/MMR,Unsold inventory by budget band,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Mumbai/MMR,Launches budget share,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Mumbai/MMR,Launches budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,Mumbai/MMR,Launches budget share,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Mumbai/MMR,Unsold inventory by budget band,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Mumbai/MMR,Launches budget share,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Mumbai/MMR,Launches budget share,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Mumbai/MMR,Launches budget share,Quarterly,98,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Mumbai/MMR,Sales budget share,Annual,0,0,,,0,No underlying observations
 Residential,Mumbai/MMR,Sales budget share,Half-yearly,91,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Mumbai/MMR,Sales budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,Mumbai/MMR,Unsold inventory budget share,Annual,20,4,2020,2024,1,Missing intervening calendar periods
+Residential,Mumbai/MMR,Unsold inventory budget share,Annual,25,5,2019,2024,1,Missing intervening calendar periods
 Residential,Mumbai/MMR,Unsold inventory budget share,Half-yearly,37,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Mumbai/MMR,Unsold inventory budget share,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Bengaluru,Launches by budget band,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Bengaluru,Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,Bengaluru,Launches by budget band,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Mumbai/MMR,Unsold inventory budget share,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Bengaluru,Launches by budget band,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Bengaluru,Launches by budget band,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Bengaluru,Launches by budget band,Quarterly,97,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Bengaluru,Sales by budget band,Annual,0,0,,,0,No underlying observations
 Residential,Bengaluru,Sales by budget band,Half-yearly,83,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Bengaluru,Sales by budget band,Quarterly,0,0,,,0,No underlying observations
-Residential,Bengaluru,Unsold inventory by budget band,Annual,15,3,2020,2022,0,Continuous period coverage within reported window
+Residential,Bengaluru,Unsold inventory by budget band,Annual,20,4,2019,2022,0,Continuous period coverage within reported window
 Residential,Bengaluru,Unsold inventory by budget band,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Bengaluru,Unsold inventory by budget band,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Bengaluru,Launches budget share,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Bengaluru,Launches budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,Bengaluru,Launches budget share,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Bengaluru,Unsold inventory by budget band,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Bengaluru,Launches budget share,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Bengaluru,Launches budget share,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Bengaluru,Launches budget share,Quarterly,97,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Bengaluru,Sales budget share,Annual,0,0,,,0,No underlying observations
 Residential,Bengaluru,Sales budget share,Half-yearly,83,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Bengaluru,Sales budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,Bengaluru,Unsold inventory budget share,Annual,20,4,2020,2024,1,Missing intervening calendar periods
+Residential,Bengaluru,Unsold inventory budget share,Annual,25,5,2019,2024,1,Missing intervening calendar periods
 Residential,Bengaluru,Unsold inventory budget share,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Bengaluru,Unsold inventory budget share,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Pune,Launches by budget band,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Pune,Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,Pune,Launches by budget band,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Bengaluru,Unsold inventory budget share,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Pune,Launches by budget band,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Pune,Launches by budget band,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Pune,Launches by budget band,Quarterly,97,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Pune,Sales by budget band,Annual,0,0,,,0,No underlying observations
 Residential,Pune,Sales by budget band,Half-yearly,82,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Pune,Sales by budget band,Quarterly,0,0,,,0,No underlying observations
-Residential,Pune,Unsold inventory by budget band,Annual,20,4,2020,2024,1,Missing intervening calendar periods
+Residential,Pune,Unsold inventory by budget band,Annual,25,5,2019,2024,1,Missing intervening calendar periods
 Residential,Pune,Unsold inventory by budget band,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Pune,Unsold inventory by budget band,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Pune,Launches budget share,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Pune,Launches budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,Pune,Launches budget share,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Pune,Unsold inventory by budget band,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Pune,Launches budget share,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Pune,Launches budget share,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Pune,Launches budget share,Quarterly,97,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Pune,Sales budget share,Annual,0,0,,,0,No underlying observations
 Residential,Pune,Sales budget share,Half-yearly,82,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Pune,Sales budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,Pune,Unsold inventory budget share,Annual,20,4,2020,2024,1,Missing intervening calendar periods
+Residential,Pune,Unsold inventory budget share,Annual,25,5,2019,2024,1,Missing intervening calendar periods
 Residential,Pune,Unsold inventory budget share,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Pune,Unsold inventory budget share,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Hyderabad,Launches by budget band,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Hyderabad,Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,Hyderabad,Launches by budget band,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Pune,Unsold inventory budget share,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Hyderabad,Launches by budget band,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Hyderabad,Launches by budget band,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Hyderabad,Launches by budget band,Quarterly,95,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Hyderabad,Sales by budget band,Annual,0,0,,,0,No underlying observations
 Residential,Hyderabad,Sales by budget band,Half-yearly,87,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Hyderabad,Sales by budget band,Quarterly,0,0,,,0,No underlying observations
-Residential,Hyderabad,Unsold inventory by budget band,Annual,15,3,2020,2022,0,Continuous period coverage within reported window
+Residential,Hyderabad,Unsold inventory by budget band,Annual,20,4,2019,2022,0,Continuous period coverage within reported window
 Residential,Hyderabad,Unsold inventory by budget band,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Hyderabad,Unsold inventory by budget band,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Hyderabad,Launches budget share,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Hyderabad,Launches budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,Hyderabad,Launches budget share,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Hyderabad,Unsold inventory by budget band,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Hyderabad,Launches budget share,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Hyderabad,Launches budget share,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Hyderabad,Launches budget share,Quarterly,95,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Hyderabad,Sales budget share,Annual,0,0,,,0,No underlying observations
 Residential,Hyderabad,Sales budget share,Half-yearly,87,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Hyderabad,Sales budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,Hyderabad,Unsold inventory budget share,Annual,20,4,2020,2024,1,Missing intervening calendar periods
+Residential,Hyderabad,Unsold inventory budget share,Annual,25,5,2019,2024,1,Missing intervening calendar periods
 Residential,Hyderabad,Unsold inventory budget share,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Hyderabad,Unsold inventory budget share,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Chennai,Launches by budget band,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Chennai,Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,Chennai,Launches by budget band,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Hyderabad,Unsold inventory budget share,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Chennai,Launches by budget band,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Chennai,Launches by budget band,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Chennai,Launches by budget band,Quarterly,95,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Chennai,Sales by budget band,Annual,0,0,,,0,No underlying observations
 Residential,Chennai,Sales by budget band,Half-yearly,82,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Chennai,Sales by budget band,Quarterly,0,0,,,0,No underlying observations
-Residential,Chennai,Unsold inventory by budget band,Annual,15,3,2020,2022,0,Continuous period coverage within reported window
+Residential,Chennai,Unsold inventory by budget band,Annual,20,4,2019,2022,0,Continuous period coverage within reported window
 Residential,Chennai,Unsold inventory by budget band,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Chennai,Unsold inventory by budget band,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Chennai,Launches budget share,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Chennai,Launches budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,Chennai,Launches budget share,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Chennai,Unsold inventory by budget band,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Chennai,Launches budget share,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Chennai,Launches budget share,Half-yearly,26,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Chennai,Launches budget share,Quarterly,95,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Chennai,Sales budget share,Annual,0,0,,,0,No underlying observations
 Residential,Chennai,Sales budget share,Half-yearly,82,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Chennai,Sales budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,Chennai,Unsold inventory budget share,Annual,20,4,2020,2024,1,Missing intervening calendar periods
+Residential,Chennai,Unsold inventory budget share,Annual,25,5,2019,2024,1,Missing intervening calendar periods
 Residential,Chennai,Unsold inventory budget share,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Chennai,Unsold inventory budget share,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Kolkata,Launches by budget band,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Kolkata,Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
-Residential,Kolkata,Launches by budget band,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Chennai,Unsold inventory budget share,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Kolkata,Launches by budget band,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Kolkata,Launches by budget band,Half-yearly,24,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Kolkata,Launches by budget band,Quarterly,88,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Kolkata,Sales by budget band,Annual,0,0,,,0,No underlying observations
 Residential,Kolkata,Sales by budget band,Half-yearly,81,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Kolkata,Sales by budget band,Quarterly,0,0,,,0,No underlying observations
-Residential,Kolkata,Unsold inventory by budget band,Annual,15,3,2020,2022,0,Continuous period coverage within reported window
+Residential,Kolkata,Unsold inventory by budget band,Annual,20,4,2019,2022,0,Continuous period coverage within reported window
 Residential,Kolkata,Unsold inventory by budget band,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Kolkata,Unsold inventory by budget band,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
-Residential,Kolkata,Launches budget share,Annual,40,8,2017,2025,1,Missing intervening calendar periods
-Residential,Kolkata,Launches budget share,Half-yearly,0,0,,,0,No underlying observations
-Residential,Kolkata,Launches budget share,Quarterly,33,6,Q1 2025,Q3 2026,1,Missing intervening calendar periods
+Residential,Kolkata,Unsold inventory by budget band,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
+Residential,Kolkata,Launches budget share,Annual,45,9,2017,2025,0,Continuous period coverage within reported window
+Residential,Kolkata,Launches budget share,Half-yearly,24,5,H1 2021,H1 2026,6,Missing intervening calendar periods
+Residential,Kolkata,Launches budget share,Quarterly,88,19,Q1 2019,Q3 2026,12,Missing intervening calendar periods
 Residential,Kolkata,Sales budget share,Annual,0,0,,,0,No underlying observations
 Residential,Kolkata,Sales budget share,Half-yearly,81,16,H2 2018,H1 2026,0,Continuous period coverage within reported window
 Residential,Kolkata,Sales budget share,Quarterly,0,0,,,0,No underlying observations
-Residential,Kolkata,Unsold inventory budget share,Annual,20,4,2020,2024,1,Missing intervening calendar periods
+Residential,Kolkata,Unsold inventory budget share,Annual,25,5,2019,2024,1,Missing intervening calendar periods
 Residential,Kolkata,Unsold inventory budget share,Half-yearly,34,6,H2 2023,H1 2026,0,Continuous period coverage within reported window
-Residential,Kolkata,Unsold inventory budget share,Quarterly,15,3,Q1 2025,Q3 2025,0,Continuous period coverage within reported window
+Residential,Kolkata,Unsold inventory budget share,Quarterly,80,16,Q1 2019,Q3 2025,11,Missing intervening calendar periods
 Residential,Ahmedabad,Launches by budget band,Annual,0,0,,,0,No underlying observations
 Residential,Ahmedabad,Launches by budget band,Half-yearly,0,0,,,0,No underlying observations
 Residential,Ahmedabad,Launches by budget band,Quarterly,0,0,,,0,No underlying observations

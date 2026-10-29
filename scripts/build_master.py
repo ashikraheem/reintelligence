@@ -51,7 +51,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter, OrderedDict, defaultdict
 from pathlib import Path
 
-BUILDER_VERSION = '1.0'
+BUILDER_VERSION = '1.2'
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / 'data' / 'master.xlsx'
 DEFAULT_REPORTS = Path(os.environ.get('IREI_REPORTS_DIR', str(ROOT.parent / 'REPORTS')))
@@ -90,7 +90,7 @@ PANEL_SHEET = 'PANEL_Preferred'
 
 # Period type -> Frequency (column D).
 GRID_FREQ = {'Calendar year': 'Annual', 'Fiscal year': 'Annual', 'Half-year': 'Half-yearly', 'Quarter': 'Quarterly',
-             'Release period': 'Release period'}
+             'Release period': 'Release period', 'Fiscal half-year': 'Half-yearly'}
 MACRO_FREQ = {'Month': 'Monthly', 'Quarter': 'Quarterly', 'Fiscal year': 'Annual', 'Calendar year': 'Annual',
               'Half-year': 'Half-yearly', 'Survey year (Jul-Jun)': 'Annual', 'Event date': 'Event date',
               'Partial': 'Partial', 'Projection': 'Projection', 'Cumulative': 'Cumulative'}
@@ -104,6 +104,22 @@ PANEL_MERGED_METRICS = {'Sales', 'Launches', 'Unsold inventory', 'Average price'
                         'Vacancy', 'Net absorption', 'Average rent', 'Gross leasing'}
 PANEL_SKIP_SECTORS = {'Affordability'}
 
+# DB_Bands tiers that add printed figures up (v2.4): the band count / share is a sum, never a split.
+BAND_TIER_TEXT = {
+    'Report (sum of quarters)': {'COUNT': 'Sum of the two published quarters (band counts)',
+                                 'SHARE': 'Half-year share = sum of the two published quarters / half-year total'},
+    'Report (sum of cities)': {'COUNT': 'Sum of the published city band counts',
+                               'SHARE': 'Share = sum of the published city band counts / sum of the city totals'},
+}
+# Column O of a merged row = the publisher(s) whose printed figures for that period feed it. Rows that print nothing
+# themselves (sums, weighted averages, months to sell, same-date stocks, the few 'Derived to add up' half-years) take the
+# publishers of the merged rows they are built from (v2.5; v2.3 labelled all of them ANAROCK).
+DERIVED_METHODS = {'Sum of merged cities', 'Top 7 + Ahmedabad', 'Sales-weighted average of merged cities',
+                   'Stock-weighted average of merged cities', 'Derived from merged stock and sales', 'Same date as the half-year figure',
+                   'Derived to add up', 'Consensus level, growth across a one-period gap'}
+CITIES7 = ['NCR', 'Mumbai/MMR', 'Bengaluru', 'Pune', 'Hyderabad', 'Chennai', 'Kolkata']
+PUB_LABEL = {frozenset({'Knight Frank', 'ANAROCK'}): 'Knight Frank + ANAROCK', frozenset({'Knight Frank'}): 'Knight Frank',
+             frozenset({'ANAROCK'}): 'ANAROCK'}
 BAND_CAVEAT = 'Publisher price bands not harmonized; compare only identical band bounds, period basis, measure and geography. '
 OCC_CAVEAT = 'Some source occupier shares do not sum to 100%; sector taxonomies differ.'
 
@@ -121,7 +137,7 @@ DASHBOARD_GEOS = ['India (Top 7)', 'India (Top 8)', 'NCR', 'Mumbai/MMR', 'Bengal
 
 PERIOD_RULES = {  # Residential_DB / Office_DB period text by frequency
     'Annual': re.compile(r'^(\d{4}|FY\d{2})$'),
-    'Half-yearly': re.compile(r'^H[12] \d{4}$'),
+    'Half-yearly': re.compile(r'^H[12] (\d{4}|FY\d{2})$'),   # 'H1 FY23' = Apr-Sep 2022 (fiscal half-year, never merged)
     'Quarterly': re.compile(r'^Q[1-4] \d{4}$'),
     'Release period': re.compile(r'^(\d{4}|[HQ][1-4] \d{4}|9M \d{4})$'),
 }
@@ -316,6 +332,90 @@ def scope(geo):
     return 'Market aggregate' if geo.startswith('India') else 'City'
 
 
+def _period_parts(p):
+    m = re.match(r'^([HQ])([1-4]) (\d{4})$', p)
+    if m:
+        return m.group(1), int(m.group(2)), int(m.group(3))
+    return ('Y', 1, int(p)) if re.match(r'^\d{4}$', p) else (None, None, None)
+
+
+def _prev_periods(freq, p, n):
+    """the n periods ending with p (p first), at frequency freq."""
+    kind, i, y = _period_parts(p)
+    if kind is None:
+        return [p]
+    per = {'Annual': 1, 'Half-yearly': 2, 'Quarterly': 4}[freq]
+    out = []
+    for _ in range(n):
+        out.append(str(y) if kind == 'Y' else f'{kind}{i} {y}')
+        i -= 1
+        if i < 1:
+            i, y = per, y - 1
+    return out
+
+
+def merged_publishers(recs):
+    """key -> 'Knight Frank' / 'ANAROCK' / 'Knight Frank + ANAROCK' for every merged row (see DERIVED_METHODS).
+    recs: dicts with key, geo, metric, freq, period, method, kf (bool), anr (bool). Unresolvable rows map to None."""
+    by = {(r['geo'], r['metric'], r['freq'], r['period']): r for r in recs}
+    sector = {r['key']: r.get('sector') for r in recs}
+    memo = {}
+
+    def comps(r):
+        g, m, f, p, meth = r['geo'], r['metric'], r['freq'], r['period'], r['method']
+        if meth == 'Sum of merged cities':
+            cities = CITIES7 + (['Ahmedabad'] if g == 'India (Top 8)' else [])
+            return [(c, m, f, p) for c in cities]
+        if meth == 'Top 7 + Ahmedabad':
+            return [('India (Top 7)', m, f, p), ('Ahmedabad', m, f, p)]
+        if meth in ('Sales-weighted average of merged cities', 'Stock-weighted average of merged cities'):
+            cities = CITIES7 + (['Ahmedabad'] if g == 'India (Top 8)' else [])
+            w = 'Sales' if meth.startswith('Sales') else ('Office stock' if sector.get(r['key']) == 'Office' else 'Unsold inventory')
+            return [(c, x, f, p) for c in cities for x in (m, w)]
+        if meth == 'Derived from merged stock and sales':
+            n = {'Annual': 1, 'Half-yearly': 2, 'Quarterly': 4}.get(f, 1)
+            return [(g, 'Unsold inventory', f, p)] + [(g, 'Sales', f, q) for q in _prev_periods(f, p, n)] + [(g, 'Sales', 'Annual', p[-4:])]
+        if meth == 'Same date as the half-year figure':
+            kind, i, y = _period_parts(p)
+            return [(g, m, 'Half-yearly', f'H{1 if i <= 2 else 2} {y}')] if kind == 'Q' else []
+        if meth == 'Derived to add up':
+            kind, i, y = _period_parts(p)
+            if kind == 'H':
+                return [(g, m, 'Annual', str(y)), (g, m, 'Half-yearly', f'H{3 - i} {y}')]
+            if kind == 'Q':
+                return [(g, m, 'Half-yearly', f'H{1 if i <= 2 else 2} {y}')] + [(g, m, f, f'Q{j} {y}') for j in range(1, 5) if j != i]
+            return [(g, m, 'Half-yearly', f'H{j} {y}') for j in (1, 2)]
+        if meth == 'Consensus level, growth across a one-period gap':
+            kind, i, y = _period_parts(p)
+            per = {'Annual': 1, 'Half-yearly': 2, 'Quarterly': 4}.get(f, 1)
+            prev = _prev_periods(f, p, 2)[1]
+            nxt_i, nxt_y = (i + 1, y) if i < per else (1, y + 1)
+            nxt = str(nxt_y) if kind == 'Y' else f'{kind}{nxt_i} {nxt_y}'
+            return [(g, m, f, prev), (g, m, f, nxt)]
+        return []
+
+    def pubs(r, depth=0):
+        k = r['key']
+        if k in memo:
+            return memo[k]
+        own = {x for x, flag in (('Knight Frank', r['kf']), ('ANAROCK', r['anr'])) if flag}
+        if r['method'] not in DERIVED_METHODS or depth > 12:
+            memo[k] = own
+            return own
+        memo[k] = set()   # cycle guard
+        out = set()
+        for c in comps(r):
+            cr = by.get(c)
+            if cr is not None:
+                out |= pubs(cr, depth + 1)
+        # a derived row that also carries printed publisher figures (information columns) keeps its components' label;
+        # if nothing resolves, the printed figures on the row itself are the best evidence
+        memo[k] = out or own
+        return memo[k]
+
+    return {r['key']: PUB_LABEL.get(frozenset(pubs(r))) for r in recs}
+
+
 def build_rows(book, meta, probs):
     """Return ({sheet: [row,...]}, families, source_counts). A row is {col: (kind, text)}."""
     tables = {}
@@ -392,6 +492,10 @@ def build_rows(book, meta, probs):
     sheet, hdr, rows, _ = tables['merged']
     src_counts['merged'] = len(rows)
     merged_by_sector = {'Residential': [], 'Office': []}
+    pub_of = merged_publishers([dict(key=s_(r, 'key'), geo=s_(r, 'geo'), metric=s_(r, 'metric'), freq=s_(r, 'freq'),
+                                     period=s_(r, 'period'), method=s_(r, 'method'), sector=s_(r, 'sector'),
+                                     kf=(r.get('kf_value') or ('', ''))[0] == 'n', anr=(r.get('anr_value') or ('', ''))[0] == 'n')
+                                for r in rows])
     for rec in rows:
         sector = s_(rec, 'sector')
         if sector not in merged_by_sector:
@@ -420,8 +524,12 @@ def build_rows(book, meta, probs):
         put(row, 'L', number(sheet, rec, 'value'))
         put(row, 'M', text(sheet, rec, 'unit'))
         put(row, 'N', ('s', 'PUBLISHER-SOURCED' if method[1].endswith(' only') else 'MODELLED CONSENSUS'))
-        # As in the v2.3 release: figures with no direct publisher input (derived / weighted) are labelled ANAROCK.
-        put(row, 'O', ('s', 'Knight Frank + ANAROCK' if kf and anr else 'Knight Frank' if kf else 'ANAROCK'))
+        # the publisher(s) whose printed figures feed the row (derived rows: those of the rows they are built from)
+        label = pub_of.get(key[1])
+        if label is None:
+            probs.error(f'{where(sheet, rec)}: no publisher input can be traced for {key[1]}')
+            label = 'Knight Frank + ANAROCK' if kf and anr else 'Knight Frank' if kf else 'ANAROCK'
+        put(row, 'O', ('s', label))
         put(row, 'P', method)
         put(row, 'Q', kf)
         put(row, 'R', anr)
@@ -460,6 +568,7 @@ def build_rows(book, meta, probs):
             probs.error(f'{where(sheet, rec)}: period_type {ptype!r} has no frequency mapping')
             continue
         note = s_(rec, 'note')
+        tier = s_(rec, 'tier')
         common = {}
         put(common, 'B', city)
         put(common, 'C', ('s', scope(city[1])))
@@ -489,8 +598,10 @@ def build_rows(book, meta, probs):
             row['G'] = ('s', g)
             row['L'] = val
             row['M'] = ('s', 'units' if kind == 'COUNT' else '%')
-            row['N'] = ('s', 'PUBLISHER BAND / DERIVED' if kind == 'COUNT' else 'PUBLISHER BAND')
-            row['P'] = ('s', 'Reported / share-derived band count' if kind == 'COUNT' else 'Published budget share')
+            summed = BAND_TIER_TEXT.get(tier)
+            row['N'] = ('s', 'PUBLISHER BAND / DERIVED' if kind == 'COUNT' or summed else 'PUBLISHER BAND')
+            row['P'] = ('s', summed[kind] if summed else
+                        'Reported / share-derived band count' if kind == 'COUNT' else 'Published budget share')
             row['V'] = ('s', f'{key[1]}|{g}')
             out['Residential_DB'].append(row)
             if kind == 'COUNT':
@@ -765,7 +876,7 @@ README_ROWS = [
     (30, 27, [('A', 0, 'L  Value'), ('B', 0, 'Observation / estimate; interpret using Unit and Value classification.')]),
     (31, 27, [('A', 0, 'M  Unit'), ('B', 0, 'Underlying unit (e.g. units, sq ft, INR, percent), depending on source and indicator.')]),
     (32, 48, [('A', 0, 'N  Value classification'), ('B', 0, 'MODELLED CONSENSUS = derived/adjusted estimate, NOT direct publisher fact. SOURCE REPORTED = copied official/source observation. PUBLISHER-SOURCED = source metric. PUBLISHER BAND / SEGMENT = source-specific category; PUBLISHER BAND / DERIVED = segment count inferred from shares. Check P for method.')]),
-    (33, 27, [('A', 0, 'O  Publisher'), ('B', 0, 'Original publisher(s) or synthesized/merged designation.')]),
+    (33, 27, [('A', 0, 'O  Publisher'), ('B', 0, 'Publisher(s) whose printed figures feed the row. Merged sums, weighted averages and other derived rows carry the publishers of the rows they are built from.')]),
     (34, 42, [('A', 0, 'P  Calculation / selection method'), ('B', 0, 'Explains the row-specific treatment: publisher arithmetic average, scaled to consensus, growth-based estimation, adjusted to add up, weighted average, or directly reported observation. Never assume one universal formula.')]),
     (35, 27, [('A', 0, 'Q–R  Publisher A / B value'), ('B', 0, 'Underlying comparison inputs for merged values, where present.')]),
     (36, 27, [('A', 0, 'S–T  Source A / Source B / URL'), ('B', 0, 'Publisher provenance and links / identifying references; availability varies.')]),
