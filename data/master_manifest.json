@@ -3,11 +3,11 @@
  "builder": "scripts/build_master.py",
  "builder_version": "1.2",
  "source": {
-  "file": "India_Real_Estate_Intelligence_Database_v2_5.xlsx",
-  "sha256": "58805e1cea0f8de1f6876d6f3aa0ab94c8cdb1124912cb4cb58fd7bc74a6d7d1",
-  "bytes": 5111071,
-  "database_version": "v2.5",
-  "database_built_at": "2026-10-29T16:40:22Z",
+  "file": "India_Real_Estate_Intelligence_Database_v2_6.xlsx",
+  "sha256": "29475969cf452ce0d81264508347db4e12cae918cff767529a15bcbad7426e6d",
+  "bytes": 6783429,
+  "database_version": "v2.6",
+  "database_built_at": "2026-10-30T02:05:36Z",
   "tables": {
    "merged": "MRG_Long",
    "bands": "DB_Bands",
@@ -16,32 +16,32 @@
   },
   "panel_sheet": "PANEL_Preferred",
   "source_rows": {
-   "merged": 4834,
-   "bands": 3629,
-   "panel": 10436,
+   "merged": 6247,
+   "bands": 14847,
+   "panel": 11117,
    "occupier": 885,
    "macro": 1296
   }
  },
  "output": {
   "file": "data/master.xlsx",
-  "sha256": "735193503289a6118a00e7f3303e0b5e695db489113c4b035587063d143c2f58",
-  "bytes": 1452856
+  "sha256": "33e0baf2df8974de98c41668fbbd9d8c05cea0786280ad159d345d261bd6a87a",
+  "bytes": 3331451
  },
  "records": {
-  "Residential_DB": 11668,
-  "Office_DB": 4263,
+  "Residential_DB": 31837,
+  "Office_DB": 5103,
   "Macro_DB": 1296,
-  "total": 17227
+  "total": 38236
  },
  "families": {
   "Macro_DB:macro": 1296,
-  "Office_DB:M": 2042,
+  "Office_DB:M": 2861,
   "Office_DB:OCC": 885,
-  "Office_DB:SOURCE": 1336,
-  "Residential_DB:M": 2792,
-  "Residential_DB:SOURCE": 1699,
-  "Residential_DB:bands COUNT": 3556,
-  "Residential_DB:bands SHARE": 3621
+  "Office_DB:SOURCE": 1357,
+  "Residential_DB:M": 3386,
+  "Residential_DB:SOURCE": 2168,
+  "Residential_DB:bands COUNT": 14817,
+  "Residential_DB:bands SHARE": 11466
  }
 }

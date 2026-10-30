@@ -95,7 +95,7 @@ MACRO_FREQ = {'Month': 'Monthly', 'Quarter': 'Quarterly', 'Fiscal year': 'Annual
               'Half-year': 'Half-yearly', 'Survey year (Jul-Jun)': 'Annual', 'Event date': 'Event date',
               'Partial': 'Partial', 'Projection': 'Projection', 'Cumulative': 'Cumulative'}
 MERGED_FREQS = {'Annual', 'Half-yearly', 'Quarterly'}
-BAND_MEASURES = {'Launches', 'Sales', 'Unsold inventory'}
+BAND_MEASURES = {'Launches', 'Sales', 'Unsold inventory', 'Months to sell'}
 
 # PANEL_Preferred points that reach the dashboard through another table, so they are not repeated as SOURCE rows.
 PANEL_SHARE_METRICS = {'Launch share', 'Sales share', 'Inventory share', 'Transactions share by sector',
@@ -110,13 +110,43 @@ BAND_TIER_TEXT = {
                                  'SHARE': 'Half-year share = sum of the two published quarters / half-year total'},
     'Report (sum of cities)': {'COUNT': 'Sum of the published city band counts',
                                'SHARE': 'Share = sum of the published city band counts / sum of the city totals'},
+    # v2.6: the completed band layer (research database Method_Notes 27-33). Label = how the figure was obtained.
+    'Report (sum of half-years)': {'COUNT': 'Sum of the two published half-years (band counts)',
+                                   'SHARE': 'Year share = sum of the two published half-years / year total'},
+    'Report (same date)': {'COUNT': 'Published band figure at the same date (a December stock shown as Q4 / H2 / year)',
+                           'SHARE': 'Published band share at the same date'},
+    'Report (sum of bands)': {'COUNT': 'Sum of the published finer bands (e.g. Knight Frank >10 mn; ANAROCK 2026 2.5-4Cr + >4Cr)',
+                              'SHARE': 'Share = sum of the published finer bands'},
 }
+# v2.6 tiers by origin: 'Derived (...)' = an identity of published figures; 'Modelled (...)' = the database's band model.
+BAND_ORIGIN = {'Derived': ('DERIVED BAND (IDENTITY)', 'Identity of published figures'),
+               'Modelled': ('MODELLED BAND ESTIMATE', 'Band model reconciled with every published band figure')}
+BAND_HOW = {'identity': 'fixed by published figures', 'reconciliation': 'reconciled estimate',
+            'sum of quarters': 'sum of the quarters', 'sum of half-years': 'sum of the half-years',
+            'sum of cities': 'sum of the cities', 'same date': 'stock at the same date',
+            'split of a printed aggregate band': 'part of a published aggregate band, split as the band model has it',
+            'stock / 12-month sales': 'unsold stock / sales of the 12 months to that date x 12',
+            'printed stock / printed 12-month sales': 'published stock / published sales of the 12 months to that date x 12',
+            'stock / 12-month sales, months before 2018 pro-rated': 'unsold stock / 12-month sales (months before 2018 pro-rated from the published total)'}
+
+
+def band_texts(tier, kind):
+    """(classification N, method P) for a DB_Bands tier; None for the v2.3 / v2.4 tiers handled by BAND_TIER_TEXT."""
+    m = re.match(r'^(Derived|Modelled) \((.+)\)$', tier or '')
+    if not m:
+        return None
+    n, base = BAND_ORIGIN[m.group(1)]
+    how = BAND_HOW.get(m.group(2), m.group(2))
+    return n, f'{base}: {how}' + ('' if kind == 'COUNT' else ' (share of the period total)')
 # Column O of a merged row = the publisher(s) whose printed figures for that period feed it. Rows that print nothing
 # themselves (sums, weighted averages, months to sell, same-date stocks, the few 'Derived to add up' half-years) take the
 # publishers of the merged rows they are built from (v2.5; v2.3 labelled all of them ANAROCK).
 DERIVED_METHODS = {'Sum of merged cities', 'Top 7 + Ahmedabad', 'Sales-weighted average of merged cities',
                    'Stock-weighted average of merged cities', 'Derived from merged stock and sales', 'Same date as the half-year figure',
-                   'Derived to add up', 'Consensus level, growth across a one-period gap'}
+                   'Derived to add up', 'Consensus level, growth across a one-period gap',
+                   # v2.6 fills of periods no publisher prints
+                   'Stock-flow between the half-year ends', 'Half-year less the other quarter',
+                   "Half-year split as the other cities' quarters", 'Interpolated between the half-year ends'}
 CITIES7 = ['NCR', 'Mumbai/MMR', 'Bengaluru', 'Pune', 'Hyderabad', 'Chennai', 'Kolkata']
 PUB_LABEL = {frozenset({'Knight Frank', 'ANAROCK'}): 'Knight Frank + ANAROCK', frozenset({'Knight Frank'}): 'Knight Frank',
              frozenset({'ANAROCK'}): 'ANAROCK'}
@@ -378,6 +408,22 @@ def merged_publishers(recs):
         if meth == 'Same date as the half-year figure':
             kind, i, y = _period_parts(p)
             return [(g, m, 'Half-yearly', f'H{1 if i <= 2 else 2} {y}')] if kind == 'Q' else []
+        if meth in ('Stock-flow between the half-year ends', 'Interpolated between the half-year ends', 'Half-year less the other quarter',
+                    "Half-year split as the other cities' quarters"):
+            kind, i, y = _period_parts(p)
+            h = (1 if i <= 2 else 2) if kind == 'Q' else i
+            prev_h = f'H2 {y - 1}' if h == 1 else f'H1 {y}'
+            out = [(g, m, 'Half-yearly', f'H{h} {y}')]
+            if meth in ('Stock-flow between the half-year ends', 'Interpolated between the half-year ends'):
+                out.append((g, m, 'Half-yearly', prev_h))
+            if meth == 'Stock-flow between the half-year ends':
+                flows = ('Completions',) if sector.get(r['key']) == 'Office' else ('Launches', 'Sales')
+                out += [(g, x, f, p) for x in flows]
+            if meth == 'Half-year less the other quarter' and kind == 'Q':
+                out += [(g, m, f, f'Q{j} {y}') for j in ((1, 2) if i <= 2 else (3, 4)) if j != i]
+            if meth == "Half-year split as the other cities' quarters" and kind == 'Q':
+                out += [(c, m, f, p) for c in CITIES7 + ['Ahmedabad'] if c != g]
+            return out
         if meth == 'Derived to add up':
             kind, i, y = _period_parts(p)
             if kind == 'H':
@@ -589,7 +635,8 @@ def build_rows(book, meta, probs):
         if units is None and share is None:
             probs.error(f'{where(sheet, rec)}: band has neither units nor share_pct')
             continue
-        for kind, val in (('COUNT', units), ('SHARE', share)):
+        mts = measure[1] == 'Months to sell'
+        for kind, val in (('COUNT', units), ('SHARE', None if mts else share)):
             if val is None:
                 continue
             g = f'{measure[1]} by budget band' if kind == 'COUNT' else f'{measure[1]} budget share'
@@ -597,11 +644,15 @@ def build_rows(book, meta, probs):
             row['A'] = ('s', f'{key[1]}|{kind}')
             row['G'] = ('s', g)
             row['L'] = val
-            row['M'] = ('s', 'units' if kind == 'COUNT' else '%')
+            row['M'] = ('s', 'months' if mts else 'units' if kind == 'COUNT' else '%')
             summed = BAND_TIER_TEXT.get(tier)
-            row['N'] = ('s', 'PUBLISHER BAND / DERIVED' if kind == 'COUNT' or summed else 'PUBLISHER BAND')
-            row['P'] = ('s', summed[kind] if summed else
-                        'Reported / share-derived band count' if kind == 'COUNT' else 'Published budget share')
+            v26 = band_texts(tier, kind)
+            if v26:
+                row['N'], row['P'] = ('s', v26[0]), ('s', v26[1])
+            else:
+                row['N'] = ('s', 'PUBLISHER BAND / DERIVED' if kind == 'COUNT' or summed else 'PUBLISHER BAND')
+                row['P'] = ('s', summed[kind] if summed else
+                            'Reported / share-derived band count' if kind == 'COUNT' else 'Published budget share')
             row['V'] = ('s', f'{key[1]}|{g}')
             out['Residential_DB'].append(row)
             if kind == 'COUNT':

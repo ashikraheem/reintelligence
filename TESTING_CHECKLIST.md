@@ -11,14 +11,14 @@
 - [ ] Geography: India top 7, NCR, MMR, Bengaluru, Pune, Hyderabad, Chennai, Kolkata (availability dependent).
 - [ ] Frequency: Annual / Half-yearly / Quarterly; period list changes appropriately.
 - [ ] KPI figures: launches, sales, unsold stock, months to sell, average price; compare with Excel.
-- [ ] Historical chart: period ordering, line selector, handling of unavailable source periods.
+- [ ] Historical chart: period ordering, line selector; every period has a figure, and a fill a publisher did not print names its method in the tooltip.
 - [ ] City contribution: sales, launches, unsold; shares must use compatible geographies and frequency.
 - [ ] Chart provenance: hover displays correct record ID, class, method, publisher references.
 
 ## Other tabs
 - [ ] City Comparison: measure, annual/half-yearly/quarterly, Level, Index, YoY, Share of India, ranking.
 - [ ] Offices: geography/frequency/period and leasing/completions/vacancy/rent trends.
-- [ ] Price Bands: reported budget-band boundaries, publisher-specific breakdowns and unit/share switches.
+- [ ] Price Bands: each publisher's own bands; launches and sales bars in every period with the unsold stock / months to sell / average price line; solid / striped / hatched = printed / derived / modelled, with the tooltip naming the method and source; units / share switch; a frequency a publisher does not print for a geography (Ahmedabad by quarter) says so and shows half-years.
 - [ ] Rates & Macro: series availability and correct period alignment; verify reported RBI policy changes separately.
 - [ ] Data & Method: audit report opens; missing values and method flags are not concealed.
 

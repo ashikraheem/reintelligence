@@ -11,4 +11,4 @@ with tempfile.TemporaryDirectory() as td:
     filename.write_text(json.dumps(rows),encoding='utf-8')
     for script in ['test_office_budget.cjs','test_budget_derivations.cjs']:
         subprocess.run(['node',str(ROOT/'scripts'/script),str(ROOT),str(filename)],check=True)
-print('PASS: source records',len(rows),'master workbook unchanged; additive annual sales verified from source IDs')
+print('PASS: source records',len(rows),'- Price Bands render every view; the band layer is complete, labelled and adds up (no figure derived in the browser)')

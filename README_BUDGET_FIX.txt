@@ -1,3 +1,6 @@
+SUPERSEDED by research database v2.6 (30 October 2026): the workbook now holds every price-band figure, labelled
+printed / derived / modelled, and the dashboard no longer adds H1 + H2 itself or leaves band periods blank. See README.md.
+
 Budget bands reconciliation patch
 =================================
 1. Read BUDGET_BAND_RECONCILIATION.md for the data-coverage findings.

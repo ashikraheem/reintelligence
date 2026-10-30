@@ -1,3 +1,5 @@
+> **Superseded by research database v2.6 (30 October 2026).** This audit describes the v2.3 - v2.5 dashboard, which left band periods blank and added H1 + H2 itself. From v2.6 the workbook holds every band, period and geography of each publisher's scheme - launches, sales, unsold stock and months to sell - each labelled printed (`PUBLISHER BAND`), derived from printed figures (`DERIVED BAND (IDENTITY)`) or modelled by the band reconciliation (`MODELLED BAND ESTIMATE`); the dashboard computes nothing. See the v2.6 section of README.md and Method_Notes 27-33 in the workbook. Kept for the record.
+
 # Office and price-band source audit — v3
 
 ## What is demonstrably missing in the master workbook
