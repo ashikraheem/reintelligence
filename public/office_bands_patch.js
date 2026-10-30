@@ -32,7 +32,6 @@ const BAND_SCHEMES={
   bands:[[0,50,'< ₹50 lakh'],[50,100,'₹50 lakh–1 cr'],[100,200,'₹1–2 cr'],[200,500,'₹2–5 cr'],[500,1000,'₹5–10 cr'],[1000,2000,'₹10–20 cr'],[2000,5000,'₹20–50 cr'],[5000,null,'> ₹50 cr']]}};
 const BAND_METRIC={L:'Launches by budget band',X:'Sales by budget band',S:'Unsold inventory by budget band',MTS:'Months to sell by budget band',
  LS:'Launches budget share',XS:'Sales budget share',SS:'Unsold inventory budget share'};
-const BAND_LINES=['Unsold inventory','Months to sell','Average price'];
 const BAND_FREQS=['Annual','Half-yearly','Quarterly'];
 const bandColors=['#0b7f8c','#5bb8c1','#b49bdb','#d89a64','#6371b3','#9a9d54','#ab6089','#6ca689'];
 const edgeKey=(lo,hi)=>`${Number(lo)}|${hi==null||hi===''?'inf':Number(hi)}`;
@@ -81,6 +80,13 @@ function schemeGeos(scheme){
  ix.memo.set(mk,g);return g;
 }
 const schemeHas=(scheme,geo,freq)=>schemePeriods(scheme,geo,freq).length>0;
+// For measures with legitimate omissions (especially months to sell), retain periods where any band is observed.
+function schemeObservedPeriods(scheme,geo,freq,metric){
+ const sc=BAND_SCHEMES[scheme],pm=bandIndex().cover.get([sc.pub,metric,geo,freq].join('|'));
+ if(!pm)return [];
+ const edges=sc.bands.map(b=>edgeKey(b[0],b[1]));
+ return timeline(freq,[...pm].filter(([,set])=>edges.some(e=>set.has(e))).map(([p])=>p));
+}
 function cityPrice(geo,freq,period){return bandIndex().price.get([geo,freq,period].join('|'))||null}
 function bandDefs(){return `<defs>${bandColors.concat(['#80bfc5','#008f99']).map((c,i)=>`<pattern id="bhatch${i}" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><rect width="6" height="6" fill="${c}" opacity=".28"/><line x1="0" y1="0" x2="0" y2="6" stroke="${c}" stroke-width="2.6"/></pattern><pattern id="bstripe${i}" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="${c}"/><line x1="0" y1="0" x2="0" y2="7" stroke="#ffffff" stroke-width="1.5" opacity=".6"/></pattern>`).join('')}</defs>`}
 function bandFill(color,ci,origin){return origin==='Modelled'?`url(#bhatch${ci})`:origin==='Derived'?`url(#bstripe${ci})`:color}
@@ -91,61 +97,36 @@ function niceMax(v){if(!(v>0))return 1;const raw=v/4,p=Math.pow(10,Math.floor(Ma
 // period labels: about n evenly spaced, always the last one, never two on top of each other
 function labelIdx(n,maxLabels){const every=Math.max(1,Math.ceil(n/maxLabels)),out=[];for(let i=0;i<n;i+=every)out.push(i);if(out.at(-1)!==n-1){if(out.length>1&&n-1-out.at(-1)<every*0.75)out.pop();out.push(n-1)}return out}
 function bandAxes(w,h,left,top,right,bottom,max,rMin,rMax){let ph=h-top-bottom,s='';for(let j=0;j<=4;j++){let y=top+j*ph/4;s+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#dadfe0"/><text x="${left-8}" y="${y+4}" font-size="12" fill="#777" text-anchor="end">${axisNum((1-j/4)*max)}</text>`;if(rMax!=null)s+=`<text x="${w-7}" y="${y+4}" text-anchor="end" font-size="11" fill="#555">${axisNum(rMax-(rMax-rMin)*j/4)}</text>`}return s}
-function bandChart(scheme,geo,freq,bi,line,mode){
- const sc=BAND_SCHEMES[scheme],band=sc.bands[bi],share=mode==='Share %';
- const pp=schemePeriods(scheme,geo,freq);
- if(!pp.length)return msg(`No ${sc.short} band figures for ${geo} at ${freq.toLowerCase()} frequency.`);
- const mL=share?BAND_METRIC.LS:BAND_METRIC.L,mX=share?BAND_METRIC.XS:BAND_METRIC.X;
- const data=pp.map(p=>{
-  const g=m=>bandRow(scheme,m,geo,freq,p,band);
-  const d={p,l:g(mL),x:g(mX),lc:g(BAND_METRIC.L),xc:g(BAND_METRIC.X),stc:g(BAND_METRIC.S),sts:g(BAND_METRIC.SS),mts:g(BAND_METRIC.MTS),ls:g(BAND_METRIC.LS),xs:g(BAND_METRIC.XS),price:cityPrice(geo,freq,p)};
-  d.y=line==='Unsold inventory'?(share?d.sts:d.stc):line==='Months to sell'?d.mts:d.price;return d;
+function bandMetricChart(scheme,geo,freq,metric,title,unit){
+ const sc=BAND_SCHEMES[scheme],pp=schemeObservedPeriods(scheme,geo,freq,metric);
+ if(!pp.length)return msg(`No ${title.toLowerCase()} by band for ${geo} at ${freq.toLowerCase()} frequency.`);
+ const data=pp.map(p=>({p,values:sc.bands.map(b=>bandRow(scheme,metric,geo,freq,p,b))}));
+ const values=data.flatMap(d=>d.values.map(r=>r?.L)).filter(Number.isFinite);
+ const high=niceMax(Math.max(1,...values)*1.04);
+ const w=1080,h=360,left=62,right=20,top=24,bottom=56,ph=h-top-bottom,dx=(w-left-right)/data.length;
+ const clusterW=Math.min(dx*.86,96),slot=clusterW/sc.bands.length,bw=Math.max(1.5,slot*.78);
+ let s=bandDefs()+bandAxes(w,h,left,top,right,bottom,high,0,null);
+ s+=`<text x="${left}" y="13" font-size="12" fill="#666">${esc(unit==='homes'?'Homes (absolute counts)':'Months')}</text>`;
+ const n={Printed:0,Derived:0,Modelled:0};
+ data.forEach((d,i)=>{
+  const cx=left+(i+.5)*dx;
+  d.values.forEach((r,j)=>{
+   if(!r)return;
+   const origin=bandOrigin(r).name;n[origin]++;
+   const bh=Math.max(0,r.L/high*ph),x=cx-clusterW/2+j*slot+(slot-bw)/2,ci=j%bandColors.length;
+   const value=fmt(r.L,unit==='months'?1:0);
+   s+=`<rect x="${x}" y="${top+ph-bh}" width="${bw}" height="${bh}" fill="${bandFill(bandColors[ci],ci,origin)}"${origin==='Modelled'?` stroke="${bandColors[ci]}" stroke-width=".8"`:''}><title>${bandTip([`${title.toUpperCase()} · ${sc.bands[j][2]} · ${origin.toUpperCase()}`,`${geo} · ${d.p} · ${sc.short}`,`Value: ${value} ${r.M||unit}`],r)}</title></rect>`;
+  });
  });
- const w=1080,h=360,left=62,right=62,top=22,bottom=56,ph=h-top-bottom,dx=(w-left-right)/data.length,bw=Math.max(2,Math.min(18,dx*.31));
- const bars=data.flatMap(d=>[d.l?.L,d.x?.L]).filter(Number.isFinite);
- const high=niceMax(Math.max(share?5:1,...bars)*1.04);
- const yv=data.map(d=>d.y?.L).filter(Number.isFinite);
- const y2max=niceMax(Math.max(1,...yv)*1.04),y2min=0;
- let s=bandDefs()+bandAxes(w,h,left,top,right,bottom,high,y2min,yv.length?y2max:null);
- s+=`<text x="${left}" y="12" font-size="12" fill="#666">${share?'% of all launches / sales in the period':'Units'}</text>`;
- s+=`<text x="${w-7}" y="12" font-size="12" fill="#666" text-anchor="end">${esc(line==='Average price'?'₹ per sq ft (city average)':line==='Months to sell'?'Months':share?'% of unsold stock':'Unsold units')}</text>`;
- const cnt=r=>r?`${fmt(r.L,0)} ${r.M||'units'}`:'not available';
- const pct=r=>r?` (${fmt(r.L,1)}% of the period's total)`:'';
- const detail=d=>[`${geo} · ${d.p} · ${band[2]} · ${sc.short}`,`Launches: ${cnt(d.lc)}${pct(d.ls)}`,`Sales: ${cnt(d.xc)}${pct(d.xs)}`,
-   `Unsold stock at the period end: ${cnt(d.stc)}${d.sts?` (${fmt(d.sts.L,1)}% of all unsold stock)`:''}`,
-   `Months to sell: ${d.mts?fmt(d.mts.L,1):'not shown (fewer than 30 units sold in 12 months, or over 20 years of stock)'}`,
-   `City average price: ${d.price?`${fmt(d.price.L,0)} ${d.price.M||''} (not published by band)`:'not available'}`];
- const pts=[],dots=[];
- data.forEach((d,i)=>{const cx=left+(i+.5)*dx;
-  [['l','#80bfc5',8,-bw-1],['x','#008f99',9,1]].forEach(([k,col,ci,off])=>{const r=d[k];if(!r)return;const o=bandOrigin(r).name,bh=Math.max(0,r.L/high*ph);
-   s+=`<rect x="${cx+off}" y="${top+ph-bh}" width="${bw}" height="${bh}" fill="${bandFill(col,ci,o)}"${o==='Modelled'?` stroke="${col}" stroke-width="1"`:''}><title>${bandTip([`${k==='l'?'LAUNCHES':'SALES'} · ${o.toUpperCase()}`,...detail(d)],r)}</title></rect>`});
-  const r=d.y;
-  if(r&&yv.length){const yy=top+ph-(r.L-y2min)/(y2max-y2min)*ph,o=line==='Average price'?'Printed':bandOrigin(r).name;pts.push([cx,yy]);
-   dots.push(`<circle cx="${cx}" cy="${yy}" r="${o==='Modelled'?3.6:4.2}" fill="${o==='Modelled'?'#fff':'#424554'}" stroke="#424554" stroke-width="2"><title>${bandTip([`${line.toUpperCase()}${line==='Average price'?' · CITY AVERAGE':' · '+o.toUpperCase()}`,...detail(d)],r)}</title></circle>`)}
-  else pts.push(null)});
- let run=[];const flush=()=>{if(run.length>1)s+=`<polyline points="${run.map(q=>q.join(',')).join(' ')}" stroke="#424554" stroke-width="2.6" fill="none"/>`;run=[]};pts.forEach(q=>q?run.push(q):flush());flush();
- s+=dots.join('');
  labelIdx(data.length,12).forEach(i=>{s+=`<text x="${left+(i+.5)*dx}" y="${h-26}" font-size="11" text-anchor="middle" fill="#60676a">${esc(data[i].p)}</text>`});
- const n={Printed:0,Derived:0,Modelled:0};data.forEach(d=>[d.l,d.x].forEach(r=>{if(r)n[bandOrigin(r).name]++}));
- const nl={Printed:0,Derived:0,Modelled:0};if(line!=='Average price')data.forEach(d=>{if(d.y)nl[bandOrigin(d.y).name]++});
- const none=(r,c)=>!r&&c&&c.L===0; // nothing launched / sold in the period: no share to show
- const zeros=data.reduce((t,d)=>t+(none(d.l,d.lc)?1:0)+(none(d.x,d.xc)?1:0),0);
- const gaps=data.filter(d=>(!d.l&&!none(d.l,d.lc))||(!d.x&&!none(d.x,d.xc))).length,lgaps=data.filter(d=>!d.y).length;
- const lp=schemePeriods(scheme,geo,freq,[BAND_METRIC.L]),early=lp.length&&lp[0]!==pp[0]&&lp.indexOf(pp[0])>0?lp.slice(0,lp.indexOf(pp[0])):[];
- const earlyTxt=early.length?` The printed launch mix also covers ${early[0]}${early.length>1?` to ${early.at(-1)}`:''} (Band mix below); sales and unsold stock by band start in ${pp[0]}, so the bars start there.`:'';
- const lineLabel=line==='Average price'?'City average price (right axis); no publisher prints price by band':line==='Months to sell'?'Months to sell in this band (right axis)':`Unsold stock in this band at the period end (right axis${share?', % of all unsold stock':''})`;
- return svg(s,w,h)+`<div class="legend"><span><i class="sw" style="background:#80bfc5"></i>Launches</span><span><i class="sw" style="background:#008f99"></i>Sales</span><span><i class="sw" style="background:#424554"></i>${esc(lineLabel)}</span><span><i class="sw" style="background:#5f6670"></i>Printed (solid; also printed periods or cities added up)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#5f6670 0 3px,#c9cdd2 3px 4.5px)"></i>Derived by an identity (striped)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#5f6670 0 2px,#ffffff 2px 5px);outline:1px solid #5f6670"></i>Modelled (hatched bars, hollow points)</span></div><p class="muted">${data.length} periods · launch and sales bars: ${n.Printed} printed, ${n.Derived} derived, ${n.Modelled} modelled${line!=='Average price'?` · line: ${nl.Printed} printed, ${nl.Derived} derived, ${nl.Modelled} modelled`:''}${zeros?` · ${zeros} bar(s) where nothing was launched or sold in the period`:''}${gaps?` · ${gaps} period(s) without a bar`:''}${lgaps?` · ${lgaps} period(s) without a line point${line==='Months to sell'?' (months to sell is left out where a band sold fewer than 30 units in 12 months or would take over 20 years)':''}`:''}. Hover a bar or point for the figure, how it was obtained and its source.${esc(earlyTxt)}</p>`;
+ const bandLegend=sc.bands.map((b,i)=>`<span><i class="sw" style="background:${bandColors[i%bandColors.length]}"></i>${esc(b[2])}</span>`).join('');
+ const slots=data.length*sc.bands.length,missing=slots-values.length;
+ return svg(s,w,h)+`<div class="legend">${bandLegend}</div><div class="legend"><span><i class="sw" style="background:#5f6670"></i>Printed (solid; includes printed figures added up)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#5f6670 0 3px,#c9cdd2 3px 4.5px)"></i>Derived by an identity (striped)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#5f6670 0 2px,#fff 2px 5px);outline:1px solid #5f6670"></i>Modelled (hatched)</span></div><p class="muted">${data.length} reporting periods · ${values.length} observed band-period values${missing?` · ${missing} band-period value(s) not reported or not meaningful`:''} · ${n.Printed} printed, ${n.Derived} derived, ${n.Modelled} modelled. All bars use absolute ${unit==='homes'?'home counts':'months-to-sell values'}; no percentage shares are plotted. Hover a bar for its value, classification, method and source.</p>`;
 }
-function bandMix(scheme,geo,freq,metric,title){
- const sc=BAND_SCHEMES[scheme],pp=schemePeriods(scheme,geo,freq,[metric]);
- if(!pp.length)return msg('No band figures.');
- const w=520,h=300,left=44,right=8,top=12,bottom=40,ph=h-top-bottom,dx=(w-left-right)/pp.length,bw=Math.max(2,Math.min(26,dx*.74));
- let s=bandDefs();for(let j=0;j<=4;j++){let y=top+j*ph/4;s+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#dadfe0"/><text x="${left-6}" y="${y+4}" font-size="12" fill="#777" text-anchor="end">${100-25*j}%</text>`}
- pp.forEach((p,i)=>{const cx=left+(i+.5)*dx;let base=top+ph;
-  sc.bands.forEach((b,bi)=>{const r=bandRow(scheme,metric,geo,freq,p,b);if(!r)return;const bh=Math.max(0,Math.min(100,r.L))/100*ph,o=bandOrigin(r).name,ci=bi%bandColors.length;
-   s+=`<rect x="${cx-bw/2}" y="${base-bh}" width="${bw}" height="${bh}" fill="${bandFill(bandColors[ci],ci,o)}"><title>${bandTip([`${geo} · ${p} · ${sc.short}`,`${title} · ${b[2]}: ${fmt(r.L,1)}% (${o.toLowerCase()})`],r)}</title></rect>`;base-=bh})});
- const li=labelIdx(pp.length,5);li.forEach((i,k)=>{const cx=left+(i+.5)*dx,end=k===li.length-1&&li.length>1;s+=`<text x="${end?Math.min(w-2,cx+bw/2):Math.max(2,cx-(k===0?bw/2:0))}" y="${h-18}" font-size="12" text-anchor="${end?'end':k===0?'start':'middle'}" fill="#60676a">${esc(pp[i])}</text>`});
- return `<svg class="mixchart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+function bandAveragePriceChart(geo,freq){
+ const values=[...bandIndex().price.values()].filter(r=>r.B===geo&&r.D===freq).sort((a,b)=>periodKey(a.E)-periodKey(b.E));
+ if(!values.length)return msg(`No city average-price observations for ${geo} at ${freq.toLowerCase()} frequency.`);
+ return lineChart([{name:'City average price',color:'#85418e',values:values.map(r=>({period:r.E,v:r.L,row:r}))}],freq,'₹/sq ft');
 }
 bands=function(){
  const schemes=Object.keys(BAND_SCHEMES);
@@ -154,8 +135,8 @@ bands=function(){
  const known=new Set(schemes.flatMap(s=>[...schemeGeos(s)]));
  const geos=[CANON,TOP8,...[...known].filter(g=>!g.startsWith('India')).sort()].filter(g=>known.has(g));
  if(!geos.includes(state.geo))state.geo=geos.includes(CANON)?CANON:geos[0];
- // a scheme without figures for this geography and frequency falls back to one that has them
- // the frequency shown on this page (state.freq is shared with the other tabs and is left as chosen)
+ // A scheme without figures for this geography and frequency falls back to one that has them.
+ // The frequency shown on this page (state.freq is shared with the other tabs) is left as chosen.
  let freq=state.freq,note='';
  if(!schemes.some(s=>schemeHas(s,state.geo,freq))){
   const f2=['Half-yearly','Annual'].find(f=>schemes.some(s=>schemeHas(s,state.geo,f)));
@@ -163,26 +144,29 @@ bands=function(){
  }
  if(!schemeHas(state.bandScheme,state.geo,freq)){
   const alt=schemes.find(s=>schemeHas(s,state.geo,freq));
-  if(alt){note+=(note?' ':'')+`${state.bandScheme} has no ${freq.toLowerCase()} figures for ${state.geo}; showing ${alt}.`;state.bandScheme=alt;state.bandIdx=0}
+  if(alt){note+=(note?' ':'')+`${state.bandScheme} has no ${freq.toLowerCase()} figures for ${state.geo}; showing ${alt}.`;state.bandScheme=alt}
  }
  const sc=BAND_SCHEMES[state.bandScheme];
- const bi=Math.max(0,Math.min(sc.bands.length-1,Number(state.bandIdx)||0));state.bandIdx=bi;
- if(!BAND_LINES.includes(state.bandLine))state.bandLine='Unsold inventory';
- const view=state.bandMode==='Share %'?'Share %':'Units';state.bandMode=view;
+ const allPeriods=timeline(freq,[
+  ...schemePeriods(state.bandScheme,state.geo,freq,[BAND_METRIC.L]),
+  ...schemePeriods(state.bandScheme,state.geo,freq,[BAND_METRIC.X]),
+  ...schemePeriods(state.bandScheme,state.geo,freq,[BAND_METRIC.S]),
+  ...schemePeriods(state.bandScheme,state.geo,freq,[BAND_METRIC.MTS])
+ ]);
  const schemeOpts=schemes.map(s=>`<option value="${esc(s)}" ${s===state.bandScheme?'selected':''}${schemeHas(s,state.geo,freq)?'':' disabled'}>${esc(s)}</option>`).join('');
- const bandOpts=sc.bands.map((b,i)=>`<option value="${i}" ${i===bi?'selected':''}>${esc(b[2])}</option>`).join('');
- const pp=schemePeriods(state.bandScheme,state.geo,freq);
- $('app').innerHTML=`<div class="filters"><div class="filter"><label>GEOGRAPHY</label>${sel('geo',geos,state.geo)}</div><div class="filter"><label>FREQUENCY</label>${toggle('freq',BAND_FREQS,freq)}</div><div class="filter"><label>BAND SCHEME</label><select id="bandScheme">${schemeOpts}</select></div><div class="filter"><label>PRICE BAND</label><select id="bandIdx">${bandOpts}</select></div><div class="filter"><label>SHOW AS</label>${toggle('bandMode',['Units','Share %'],view)}</div></div>
-<div class="eyebrow">${esc(state.geo)} · ${esc(freq)} · ${esc(sc.short)}${pp.length?` · ${esc(pp[0])} to ${esc(pp.at(-1))}`:''}</div><h1>Residential price bands</h1><p class="lead">Launches and sales in one price band, with the band's unsold stock, its months to sell or the city's average price as a line. Each publisher's bands are kept as it defines them. Every figure is printed by the publisher, derived from printed figures, or reconciled by the database's band model, and the chart shows which.</p>${note?`<div class="warning">${esc(note)}</div>`:''}
-<div class="panels"><section class="panel full"><div class="panelhead"><h3>Launches and sales · ${esc(sc.bands[bi][2])}</h3>${toggle('bandLine',BAND_LINES,state.bandLine)}</div><div class="sub">Grouped bars · ${view==='Share %'?'the band\'s share of all launches and sales in the period (%)':'units'} · line on the right axis · hover for the figure, its origin and source</div>${bandChart(state.bandScheme,state.geo,freq,bi,state.bandLine,view)}</section>
-<section class="panel full"><h3>Band mix · ${esc(sc.short)} · ${esc(state.geo)}</h3><div class="sub">Each band's share of launches, sales and unsold stock (100% stacked) · solid = printed, striped = derived, hatched = modelled · hover for the figure</div><div class="mixgrid"><div><b>Launches</b>${bandMix(state.bandScheme,state.geo,freq,BAND_METRIC.LS,'Launch share')}</div><div><b>Sales</b>${bandMix(state.bandScheme,state.geo,freq,BAND_METRIC.XS,'Sales share')}</div><div><b>Unsold stock</b>${bandMix(state.bandScheme,state.geo,freq,BAND_METRIC.SS,'Share of unsold stock')}</div></div><div class="legend">${sc.bands.map((b,i)=>`<span><i class="sw" style="background:${bandColors[i%bandColors.length]}"></i>${esc(b[2])}</span>`).join('')}</div></section></div>
-<div class="warning"><strong>How the band figures are obtained (research database v2.6, Method_Notes 27-33).</strong> <b>Printed</b>: the publisher's own band figure (its printed share x its printed total), or printed figures added up (two printed quarters, two printed half-years, the printed cities). <b>Derived</b>: fixed by printed figures through an identity - a Q4 launch mix is ANAROCK's calendar-year mix less its printed Q1-Q3; a city is ANAROCK's printed India figure less the six other printed cities; Knight Frank launches by ticket size are closing stock - opening stock + sales; a year-ago stock is implied by the year-on-year change Knight Frank prints; a half-year, year or India figure that adds up derived figures is derived, and one that adds up any modelled figure is modelled. <b>Modelled</b>: reconciled by the band model, which keeps every printed band figure and every printed total exactly and closes each band's stock-flow. ANAROCK prints no sales by band, so its sales by band are always modelled; so is the division of a printed aggregate band (for example Knight Frank's > INR 5 mn) between the finer bands; so are the stock mixes it did not print (2018, Q2 2019, Q1-Q3 2020, December 2023, June 2024 in part, December 2025 and 2026) and Knight Frank's launches and stock before it printed them (before 2023 and before H2 2022). Months to sell = unsold stock / sales of the 12 months to that date x 12. No publisher prints prices by band, so the price line is the city's average price. ANAROCK and Knight Frank bands are not comparable with each other (different edges, coverage and price bases): compare within a scheme.</div>`;
+ $('app').innerHTML=`<div class="filters"><div class="filter"><label>GEOGRAPHY</label>${sel('geo',geos,state.geo)}</div><div class="filter"><label>FREQUENCY</label>${toggle('freq',BAND_FREQS,freq)}</div><div class="filter"><label>BAND SCHEME</label><select id="bandScheme">${schemeOpts}</select></div></div>
+<div class="eyebrow">${esc(state.geo)} · ${esc(freq)} · ${esc(sc.short)}${allPeriods.length?` · ${esc(allPeriods[0])} to ${esc(allPeriods.at(-1))}`:''}</div><h1>Residential price bands</h1><p class="lead">Every publisher-defined price band is included in the clustered charts; there is no price-band filter. Each reporting period groups the bands side by side, using absolute home counts for launches, sales and unsold stock (and months for the months-to-sell chart). The city's average price is shown separately because no publisher reports prices by individual band. Publisher schemes remain separate, and every bar retains its printed, derived or modelled classification and source.</p>${note?`<div class="warning">${esc(note)}</div>`:''}
+<div class="band-chart-grid">
+<section class="panel band-metric-card"><h3>Launches by price band</h3><div class="sub">Clustered bars · absolute number of homes launched</div>${bandMetricChart(state.bandScheme,state.geo,freq,BAND_METRIC.L,'Launches by budget band','homes')}</section>
+<section class="panel band-metric-card"><h3>Sales by price band</h3><div class="sub">Clustered bars · absolute number of homes sold</div>${bandMetricChart(state.bandScheme,state.geo,freq,BAND_METRIC.X,'Sales by budget band','homes')}</section>
+<section class="panel band-metric-card"><h3>Unsold inventory by price band</h3><div class="sub">Clustered bars · absolute number of unsold homes at period end</div>${bandMetricChart(state.bandScheme,state.geo,freq,BAND_METRIC.S,'Unsold inventory by budget band','homes')}</section>
+<section class="panel band-metric-card"><h3>Months to sell by price band</h3><div class="sub">Clustered bars · months of inventory at the observed sales run rate; low-volume and extreme cases are omitted in the source dataset</div>${bandMetricChart(state.bandScheme,state.geo,freq,BAND_METRIC.MTS,'Months to sell by budget band','months')}</section>
+<section class="panel band-metric-card"><h3>City average residential price</h3><div class="sub">₹ per sq ft · city-level context only, not a price for an individual band</div>${bandAveragePriceChart(state.geo,freq)}</section>
+</div>
+<div class="warning"><strong>How the band figures are obtained (research database v2.6, Method_Notes 27-33).</strong> <b>Printed</b>: the publisher's own band figure (its printed share x its printed total), or printed figures added up (two printed quarters, two printed half-years, the printed cities). <b>Derived</b>: fixed by printed figures through an identity - a Q4 launch mix is ANAROCK's calendar-year mix less its printed Q1-Q3; a city is ANAROCK's printed India figure less the six other printed cities; Knight Frank launches by ticket size are closing stock - opening stock + sales; a year-ago stock is implied by the year-on-year change Knight Frank prints; a half-year, year or India figure that adds up derived figures is derived, and one that adds up any modelled figure is modelled. <b>Modelled</b>: reconciled by the band model, which keeps every printed band figure and every printed total exactly and closes each band's stock-flow. ANAROCK prints no sales by band, so its sales by band are always modelled; so is the division of a printed aggregate band (for example Knight Frank's &gt; INR 5 mn) between the finer bands; so are the stock mixes it did not print (2018, Q2 2019, Q1-Q3 2020, December 2023, June 2024 in part, December 2025 and 2026) and Knight Frank's launches and stock before it printed them (before 2023 and before H2 2022). Months to sell = unsold stock / sales of the 12 months to that date x 12. No publisher prints prices by band, so the price line is the city's average price. ANAROCK and Knight Frank bands are not comparable with each other (different edges, coverage and price bases): compare within a scheme.</div>`;
  $('geo').onchange=e=>{state.geo=e.target.value;render()};
  document.querySelectorAll('#freq button').forEach(b=>b.onclick=()=>{state.freq=b.dataset.value;render()});
- $('bandScheme').onchange=e=>{state.bandScheme=e.target.value;state.bandIdx=0;render()};
- $('bandIdx').onchange=e=>{state.bandIdx=Number(e.target.value);render()};
- document.querySelectorAll('#bandMode button').forEach(b=>b.onclick=()=>{state.bandMode=b.dataset.value;render()});
- document.querySelectorAll('#bandLine button').forEach(b=>b.onclick=()=>{state.bandLine=b.dataset.value;render()});
+ $('bandScheme').onchange=e=>{state.bandScheme=e.target.value;render()};
 };
-const st=document.createElement('style');st.textContent='.panel.full{grid-column:1/-1}.panel.full .chart{height:360px}.panel .filters{gap:9px}.panel select{max-width:250px}.warning{line-height:1.6}.mixgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mixgrid b{font-size:12px;color:#444}.mixchart{width:100%;height:auto;display:block}@media(max-width:820px){.mixgrid{grid-template-columns:1fr}}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='.panel.full{grid-column:1/-1}.panel.full .chart{height:360px}.panel .filters{gap:9px}.panel select{max-width:250px}.warning{line-height:1.6}.band-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.band-metric-card{min-width:0;padding:12px}.band-metric-card h3{margin:0 0 4px}.band-metric-card .chart{height:320px}.band-metric-card .legend{gap:8px 12px}@media(max-width:980px){.band-chart-grid{grid-template-columns:1fr}}';document.head.appendChild(st);
 })();
